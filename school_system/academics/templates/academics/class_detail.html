@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ class_obj.name }} - Class Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-people-fill"></i> {{ class_obj.name }} Details</h2>
+                <a href="{% url 'academics:manage_classes' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Classes
+                </a>
+            </div>
+
+            <!-- Class Info Card -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <h5 class="mb-1">{{ class_obj.name }}</h5>
+                                    <p class="mb-1">Code: {{ class_obj.code }}</p>
+                                    <p class="mb-0">Department: {{ class_obj.department.name }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="mb-1">Year Level: {{ class_obj.get_year_level_display }}</p>
+                                    <p class="mb-1">Section: {{ class_obj.section|default:"Main" }}</p>
+                                    <p class="mb-0">Capacity: {{ class_obj.capacity }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="mb-1">Total Students: {{ total_students }}</p>
+                                    <p class="mb-1">Total Courses: {{ courses|length }}</p>
+                                    <p class="mb-0">Status: 
+                                        {% if class_obj.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="mb-1">Created: {{ class_obj.created_at|date:"M d, Y" }}</p>
+                                    <p class="mb-1">Utilization: {{ total_students }}/{{ class_obj.capacity }}</p>
+                                    <div class="progress" style="height: 8px;">
+                                        {% widthratio total_students class_obj.capacity 100 as utilization %}
+                                        <div class="progress-bar {% if utilization > 90 %}bg-danger{% elif utilization > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             style="width: {{ utilization }}%">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Courses Assigned to This Class -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="bi bi-book"></i> Courses Assigned to This Class</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if courses %}
+                                <div class="row">
+                                    {% for course in courses %}
+                                        <div class="col-md-6 col-lg-4 mb-3">
+                                            <div class="card border-0 shadow-sm h-100">
+                                                <div class="card-body">
+                                                    <h6 class="card-title">{{ course.name }}</h6>
+                                                    <p class="card-text">
+                                                        <small class="text-muted">Code: {{ course.code }}</small><br>
+                                                        <small class="text-muted">Teacher: {{ course.teacher.get_full_name|default:course.teacher.username }}</small><br>
+                                                        <small class="text-muted">Credits: {{ course.credits }}</small>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-3">
+                                    <i class="bi bi-book-half text-muted" style="font-size: 2rem;"></i>
+                                    <p class="text-muted mt-2">No courses assigned to this class yet.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students List -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-people"></i> Students in This Class ({{ total_students }})</h5>
+                            
+                            <!-- Search Form -->
+                            <form method="GET" class="d-flex">
+                                <input type="text" name="search" class="form-control form-control-sm me-2" 
+                                       placeholder="Search students..." value="{{ search_query }}" style="width: 250px;">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                                {% if search_query %}
+                                    <a href="{% url 'academics:class_detail' class_obj.pk %}" class="btn btn-sm btn-outline-secondary ms-1">
+                                        <i class="bi bi-x"></i>
+                                    </a>
+                                {% endif %}
+                            </form>
+                        </div>
+                        <div class="card-body">
+                            {% if students %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Student ID</th>
+                                                <th>Name</th>
+                                                <th>Username</th>
+                                                <th>Email</th>
+                                                <th>Year of Study</th>
+                                                <th>Enrollment Date</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for student_profile in students %}
+                                                <tr>
+                                                    <td>
+                                                        <strong>{{ student_profile.student.student_id|default:"Not Set" }}</strong>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="avatar-initial rounded-circle bg-primary text-white me-2" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                                                                {{ student_profile.student.first_name|first|upper }}{{ student_profile.student.last_name|first|upper }}
+                                                            </div>
+                                                            <div>
+                                                                <strong>{{ student_profile.student.get_full_name }}</strong>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>{{ student_profile.student.username }}</td>
+                                                    <td>{{ student_profile.student.email|default:"Not provided" }}</td>
+                                                    <td>
+                                                        <span class="badge bg-info">{{ student_profile.get_year_of_study_display }}</span>
+                                                    </td>
+                                                    <td>{{ student_profile.enrollment_date|date:"M d, Y" }}</td>
+                                                    <td>
+                                                        {% if student_profile.is_active %}
+                                                            <span class="badge bg-success">Active</span>
+                                                        {% else %}
+                                                            <span class="badge bg-danger">Inactive</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <div class="btn-group" role="group">
+                                                            <a href="{% url 'attendance:individual_student_report' student_profile.student.id %}" 
+                                                               class="btn btn-sm btn-outline-info" title="View Attendance">
+                                                                <i class="bi bi-graph-up"></i>
+                                                            </a>
+                                                            {% if request.user.is_admin %}
+                                                                <a href="{% url 'edit_user' student_profile.student.id %}" 
+                                                                   class="btn btn-sm btn-outline-warning" title="Edit Student">
+                                                                    <i class="bi bi-pencil"></i>
+                                                                </a>
+                                                            {% endif %}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Pagination -->
+                                {% if students.has_other_pages %}
+                                    <nav aria-label="Students pagination">
+                                        <ul class="pagination justify-content-center">
+                                            {% if students.has_previous %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">First</a>
+                                                </li>
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ students.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+                                                </li>
+                                            {% endif %}
+
+                                            {% for num in students.paginator.page_range %}
+                                                {% if students.number == num %}
+                                                    <li class="page-item active">
+                                                        <span class="page-link">{{ num }}</span>
+                                                    </li>
+                                                {% elif num > students.number|add:'-3' and num < students.number|add:'3' %}
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                                                    </li>
+                                                {% endif %}
+                                            {% endfor %}
+
+                                            {% if students.has_next %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ students.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+                                                </li>
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ students.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Last</a>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+                                    </nav>
+                                {% endif %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
+                                    <h5 class="text-muted mt-3">
+                                        {% if search_query %}
+                                            No students found matching "{{ search_query }}"
+                                        {% else %}
+                                            No Students Assigned
+                                        {% endif %}
+                                    </h5>
+                                    <p class="text-muted">
+                                        {% if search_query %}
+                                            Try adjusting your search criteria.
+                                        {% else %}
+                                            Students haven't been assigned to this class yet.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

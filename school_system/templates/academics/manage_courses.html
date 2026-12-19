@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Courses - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-book"></i> Manage Courses</h2>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'academics:add_course' %}" class="btn btn-success">
+                        <i class="bi bi-plus-lg"></i> Add Course
+                    </a>
+                    <a href="{% url 'academics:export_courses_excel' %}" class="btn btn-outline-success">
+                        <i class="bi bi-download"></i> Export Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-10">
+                            <label for="search" class="form-label">Search Courses</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ search_query }}" placeholder="Search by course name or code...">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Courses Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Courses List ({{ page_obj.paginator.count }} total)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Teacher</th>
+                                    <th>Class</th>
+                                    <th>Department</th>
+                                    <th>Credits</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course in page_obj %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-book me-2 text-primary"></i>
+                                            <div>
+                                                <strong>{{ course.name }}</strong>
+                                                {% if course.code %}
+                                                    <br><small class="text-muted">{{ course.code }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person me-2 text-success"></i>
+                                            {{ course.teacher.get_full_name|default:course.teacher.username }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if course.class_assigned %}
+                                            <span class="badge bg-info">{{ course.class_assigned.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted">Not assigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if course.class_assigned %}
+                                            <span class="badge bg-secondary">{{ course.class_assigned.department.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">{{ course.credits }} credits</span>
+                                    </td>
+                                    <td>
+                                        {% if course.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{% url 'academics:edit_course' course.id %}" class="btn btn-outline-warning" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button class="btn btn-outline-info" title="View Details" data-bs-toggle="modal" data-bs-target="#courseModal{{ course.id }}">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Course Details Modal -->
+                                <div class="modal fade" id="courseModal{{ course.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">{{ course.name }} - Details</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6><i class="bi bi-info-circle"></i> Course Information</h6>
+                                                        <ul class="list-unstyled">
+                                                            <li><strong>Name:</strong> {{ course.name }}</li>
+                                                            <li><strong>Code:</strong> {{ course.code|default:"-" }}</li>
+                                                            <li><strong>Credits:</strong> {{ course.credits }}</li>
+                                                            <li><strong>Status:</strong> 
+                                                                {% if course.is_active %}
+                                                                    <span class="badge bg-success">Active</span>
+                                                                {% else %}
+                                                                    <span class="badge bg-secondary">Inactive</span>
+                                                                {% endif %}
+                                                            </li>
+                                                            <li><strong>Created:</strong> {{ course.created_at|date:"M d, Y" }}</li>
+                                                        </ul>
+                                                        {% if course.description %}
+                                                        <h6><i class="bi bi-file-text"></i> Description</h6>
+                                                        <p>{{ course.description }}</p>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6><i class="bi bi-person"></i> Teacher Information</h6>
+                                                        <ul class="list-unstyled">
+                                                            <li><strong>Name:</strong> {{ course.teacher.get_full_name|default:course.teacher.username }}</li>
+                                                            <li><strong>Email:</strong> {{ course.teacher.email|default:"-" }}</li>
+                                                        </ul>
+                                                        
+                                                        {% if course.class_assigned %}
+                                                        <h6><i class="bi bi-collection"></i> Class Information</h6>
+                                                        <ul class="list-unstyled">
+                                                            <li><strong>Class:</strong> {{ course.class_assigned.name }}</li>
+                                                            <li><strong>Department:</strong> {{ course.class_assigned.department.name }}</li>
+                                                            <li><strong>Year Level:</strong> {{ course.class_assigned.year_level }}</li>
+                                                            <li><strong>Section:</strong> {{ course.class_assigned.section }}</li>
+                                                            <li><strong>Capacity:</strong> {{ course.class_assigned.capacity }} students</li>
+                                                        </ul>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <i class="bi bi-inbox display-4 text-muted"></i>
+                                        <p class="text-muted mt-2">No courses found.</p>
+                                        <a href="{% url 'academics:add_course' %}" class="btn btn-primary">
+                                            <i class="bi bi-plus-circle"></i> Create First Course
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Courses pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Last</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

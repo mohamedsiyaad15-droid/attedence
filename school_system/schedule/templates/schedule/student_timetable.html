@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}My Schedule - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-calendar3"></i> My Class Schedule</h2>
+                <a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+
+            {% if student_profile %}
+                <!-- Student Info Card -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5 class="mb-1">{{ student_profile.student.get_full_name }}</h5>
+                                        <p class="mb-1">Student ID: {{ student_profile.student.student_id|default:"Not Set" }}</p>
+                                        <p class="mb-0">Class: {{ student_profile.assigned_class.name }}</p>
+                                    </div>
+                                    <div class="col-md-6 text-md-end">
+                                        <p class="mb-1">Department: {{ student_profile.assigned_class.department.name }}</p>
+                                        <p class="mb-0">Total Courses: {{ courses|length }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Schedule -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0"><i class="bi bi-calendar-week"></i> Weekly Schedule</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if schedule_by_day %}
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th width="15%">Time</th>
+                                                    {% for day in schedule_by_day.keys %}
+                                                        <th class="text-center">{{ day }}</th>
+                                                    {% endfor %}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for hour in "0123456789"|make_list %}
+                                                    {% if forloop.counter0 >= 8 and forloop.counter0 <= 17 %}
+                                                        <tr>
+                                                            <td class="fw-bold text-center bg-light">
+                                                                {{ forloop.counter0|add:0 }}:00 - {{ forloop.counter0|add:1 }}:00
+                                                            </td>
+                                                            {% for day, day_schedules in schedule_by_day.items %}
+                                                                <td class="text-center">
+                                                                    {% for schedule in day_schedules %}
+                                                                        {% if schedule.start_time.hour == forloop.parentloop.counter0|add:8 %}
+                                                                            <div class="schedule-item p-2 mb-1 rounded" style="background-color: #e3f2fd; border-left: 4px solid #2196f3;">
+                                                                                <strong>{{ schedule.course.name }}</strong><br>
+                                                                                <small class="text-muted">{{ schedule.course.code }}</small><br>
+                                                                                <small>{{ schedule.classroom.name }}</small><br>
+                                                                                <small class="text-success">{{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}</small>
+                                                                            </div>
+                                                                        {% endif %}
+                                                                    {% endfor %}
+                                                                </td>
+                                                            {% endfor %}
+                                                        </tr>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Course List -->
+                                    <div class="mt-4">
+                                        <h6><i class="bi bi-list-ul"></i> My Courses</h6>
+                                        <div class="row">
+                                            {% for course in courses %}
+                                                <div class="col-md-6 col-lg-4 mb-3">
+                                                    <div class="card border-0 shadow-sm h-100">
+                                                        <div class="card-body">
+                                                            <h6 class="card-title">{{ course.name }}</h6>
+                                                            <p class="card-text">
+                                                                <small class="text-muted">Code: {{ course.code }}</small><br>
+                                                                <small class="text-muted">Teacher: {{ course.teacher.get_full_name|default:course.teacher.username }}</small><br>
+                                                                <small class="text-muted">Credits: {{ course.credits|default:"N/A" }}</small>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                                        <h5 class="text-muted mt-3">No Schedule Available</h5>
+                                        <p class="text-muted">Your class schedule hasn't been created yet. Please contact the administration.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- No Student Profile -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center py-5">
+                                <i class="bi bi-person-x text-muted" style="font-size: 4rem;"></i>
+                                <h4 class="text-muted mt-3">Student Profile Not Found</h4>
+                                <p class="text-muted">Your student profile hasn't been set up yet. Please contact the administration.</p>
+                                <a href="{% url 'student_dashboard' %}" class="btn btn-primary">
+                                    <i class="bi bi-house"></i> Go to Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.schedule-item {
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+.table td {
+    vertical-align: middle;
+    height: 60px;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+</style>
+{% endblock %}

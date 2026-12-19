@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Automated Reports - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-file-earmark-bar-graph"></i> Automated Reports</h2>
+                <a href="{% url 'create_report' %}" class="btn btn-success">
+                    <i class="bi bi-plus-lg"></i> Create Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ total_reports }}</h4>
+                            <p class="mb-0 opacity-75">Total Reports</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-file-earmark-text display-4 opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ active_reports }}</h4>
+                            <p class="mb-0 opacity-75">Active Reports</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-play-circle display-4 opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ reports|length }}</h4>
+                            <p class="mb-0 opacity-75">Your Reports</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-person-check display-4 opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-list-ul"></i> Report Schedules</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if reports %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Frequency</th>
+                                    <th>Recipients</th>
+                                    <th>Status</th>
+                                    <th>Last Sent</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reports %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-file-earmark-bar-graph me-2 text-primary"></i>
+                                            <div>
+                                                <strong>{{ report.name }}</strong>
+                                                <br>
+                                                <small class="text-muted">Created by {{ report.created_by.get_full_name|default:report.created_by.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ report.get_report_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ report.get_frequency_display }}</span>
+                                        {% if report.frequency == 'weekly' %}
+                                            <br><small class="text-muted">Day {{ report.send_day }}</small>
+                                        {% elif report.frequency == 'monthly' %}
+                                            <br><small class="text-muted">{{ report.send_day }}{{ report.send_day|add:"0"|slice:"-1"|yesno:"st,nd,rd,th" }}</small>
+                                        {% endif %}
+                                        <br><small class="text-muted">{{ report.send_time }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ report.recipients.count }} users</span>
+                                    </td>
+                                    <td>
+                                        {% if report.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if report.last_sent %}
+                                            {{ report.last_sent|date:"M d, Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">Never</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{% url 'export_report_excel' report.id %}" 
+                                               class="btn btn-success" 
+                                               title="Download Report (Excel)">
+                                                <i class="bi bi-download"></i> Download
+                                            </a>
+                                            <a href="{% url 'send_report_now' report.id %}" 
+                                               class="btn btn-outline-primary" 
+                                               title="Send Now"
+                                               onclick="return confirm('Send this report now?')">
+                                                <i class="bi bi-send"></i>
+                                            </a>
+                                            <a href="{% url 'report_logs' report.id %}" 
+                                               class="btn btn-outline-info" 
+                                               title="View Logs">
+                                                <i class="bi bi-clock-history"></i>
+                                            </a>
+                                            <a href="{% url 'edit_report' report.id %}" 
+                                               class="btn btn-outline-warning" 
+                                               title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'delete_report' report.id %}" 
+                                               class="btn btn-outline-danger" 
+                                               title="Delete"
+                                               onclick="return confirm('Delete this report?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if reports.has_other_pages %}
+                    <div class="card-footer">
+                        <nav aria-label="Reports pagination">
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if reports.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ reports.previous_page_number }}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for num in reports.paginator.page_range %}
+                                    {% if reports.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if reports.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ reports.next_page_number }}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-file-earmark-bar-graph display-1 text-muted"></i>
+                        <h4 class="text-muted mt-3">No Reports Created</h4>
+                        <p class="text-muted">Create your first automated report to get started.</p>
+                        <a href="{% url 'create_report' %}" class="btn btn-success">
+                            <i class="bi bi-plus-lg"></i> Create Report
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

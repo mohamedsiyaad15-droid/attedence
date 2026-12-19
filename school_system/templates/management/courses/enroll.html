@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Enroll Students - University Attendance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Enroll Students in Course</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <a href="{% url 'download_enrollment_sample' %}" class="btn btn-success">
+                            <i class="bi bi-download"></i> Download Sample CSV for Bulk Enrollment
+                        </a>
+                        <small class="text-muted d-block mt-1">For bulk enrollment, download this CSV template</small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="course" class="form-label">Select Course *</label>
+                                <select class="form-select" id="course" name="course" required>
+                                    <option value="">Choose a course...</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.id }}">{{ course.code }} - {{ course.name }} ({{ course.department.name }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Search Students</label>
+                                <input type="text" class="form-control" id="studentSearch" placeholder="Search by name or username...">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Select Students to Enroll *</label>
+                            <div class="border rounded p-3" style="max-height: 400px; overflow-y: auto;">
+                                <div class="row" id="studentsList">
+                                    {% for student in students %}
+                                    <div class="col-md-6 mb-2 student-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="students" value="{{ student.id }}" id="student{{ student.id }}">
+                                            <label class="form-check-label" for="student{{ student.id }}">
+                                                <strong>{{ student.get_full_name|default:student.username }}</strong>
+                                                <small class="text-muted d-block">{{ student.username }} {% if student.student_id %}({{ student.student_id }}){% endif %}</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="col-12 text-center text-muted">
+                                        No students available for enrollment.
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">Select All</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectNone()">Select None</button>
+                                <span class="ms-3 text-muted" id="selectedCount">0 students selected</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'academics:manage_courses' %}" class="btn btn-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-person-check"></i> Enroll Students
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Search functionality
+document.getElementById('studentSearch').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const studentItems = document.querySelectorAll('.student-item');
+    
+    studentItems.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+
+// Select all/none functionality
+function selectAll() {
+    const checkboxes = document.querySelectorAll('input[name="students"]');
+    const visibleCheckboxes = Array.from(checkboxes).filter(cb => 
+        cb.closest('.student-item').style.display !== 'none'
+    );
+    
+    visibleCheckboxes.forEach(cb => cb.checked = true);
+    updateSelectedCount();
+}
+
+function selectNone() {
+    const checkboxes = document.querySelectorAll('input[name="students"]');
+    checkboxes.forEach(cb => cb.checked = false);
+    updateSelectedCount();
+}
+
+// Update selected count
+function updateSelectedCount() {
+    const checkedBoxes = document.querySelectorAll('input[name="students"]:checked');
+    const count = checkedBoxes.length;
+    document.getElementById('selectedCount').textContent = `${count} student${count !== 1 ? 's' : ''} selected`;
+}
+
+// Add event listeners to checkboxes
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('input[name="students"]');
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+    });
+    updateSelectedCount();
+});
+</script>
+{% endblock %}

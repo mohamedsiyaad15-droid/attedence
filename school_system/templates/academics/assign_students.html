@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Students to Class - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-person-plus"></i> Assign Students to {{ class_obj.name }}</h2>
+                <a href="{% url 'academics:manage_classes' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Classes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Information Card -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Class Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Class Name:</strong><br>
+                            {{ class_obj.name }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Department:</strong><br>
+                            {{ class_obj.department.name }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Year Level:</strong><br>
+                            Year {{ class_obj.year_level }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Capacity:</strong><br>
+                            {{ current_students.count }}/{{ class_obj.capacity }} students
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Assignment Form -->
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                    <h5 class="mb-0"><i class="bi bi-person-check"></i> Select Students to Assign</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.students.queryset %}
+                            <div class="mb-3">
+                                <label class="form-label">Available Students:</label>
+                                <div class="form-text mb-2">{{ form.students.help_text }}</div>
+                                
+                                <!-- Select All/None buttons -->
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">
+                                        <i class="bi bi-check-all"></i> Select All
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectNone()">
+                                        <i class="bi bi-x-square"></i> Select None
+                                    </button>
+                                </div>
+                                
+                                <div class="student-list" style="max-height: 400px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 0.375rem; padding: 1rem;">
+                                    {% for choice in form.students %}
+                                        <div class="form-check mb-2">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                <strong>{{ choice.choice_label.get_full_name|default:choice.choice_label.username }}</strong>
+                                                <br><small class="text-muted">
+                                                    ID: {{ choice.choice_label.student_id|default:"N/A" }} | 
+                                                    Email: {{ choice.choice_label.email|default:"N/A" }}
+                                                </small>
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                
+                                {% if form.students.errors %}
+                                    <div class="text-danger mt-2">{{ form.students.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{% url 'academics:manage_classes' %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-lg"></i> Assign Students
+                                </button>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-inbox display-1 text-muted"></i>
+                                <h4 class="mt-3">No Available Students</h4>
+                                <p class="text-muted">All students in this department are already assigned to classes.</p>
+                                <a href="{% url 'academics:manage_classes' %}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> Back to Classes
+                                </a>
+                            </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Currently Assigned Students -->
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <h5 class="mb-0"><i class="bi bi-people-fill"></i> Currently Assigned ({{ current_students.count }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if current_students %}
+                        <div class="list-group list-group-flush" style="max-height: 400px; overflow-y: auto;">
+                            {% for student_profile in current_students %}
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <strong>{{ student_profile.student.get_full_name|default:student_profile.student.username }}</strong>
+                                            <br><small class="text-muted">{{ student_profile.student.student_id|default:"N/A" }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="bi bi-person-x text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted mt-2 mb-0">No students assigned yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectAll() {
+    const checkboxes = document.querySelectorAll('input[name="students"]');
+    checkboxes.forEach(checkbox => checkbox.checked = true);
+}
+
+function selectNone() {
+    const checkboxes = document.querySelectorAll('input[name="students"]');
+    checkboxes.forEach(checkbox => checkbox.checked = false);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=5.0">
+    <title>{% block title %}School Management System{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    
+    <meta name="theme-color" content="#366092">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    
+    <style>
+        .card-stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .card-stats .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Mobile-First Responsive Styles */
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn-group .btn {
+                margin-bottom: 5px;
+                border-radius: 0.375rem !important;
+            }
+            
+            .table-responsive {
+                font-size: 0.875rem;
+            }
+            
+            .card-body {
+                padding: 1rem;
+            }
+            
+            .d-flex.justify-content-between {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .d-flex.justify-content-between h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        
+        /* Mobile Sidebar */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+            
+            .mobile-nav-toggle {
+                display: block !important;
+                position: fixed;
+                top: 15px;
+                left: 15px;
+                z-index: 1001;
+                background: #366092;
+                border: none;
+                color: white;
+                padding: 10px;
+                border-radius: 5px;
+            }
+        }
+        
+        .sidebar.collapsed {
+            width: 70px;
+        }
+        
+        .sidebar-header {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-brand {
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: white;
+        }
+        
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+        
+        .sidebar-nav .nav-item {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-nav .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .sidebar-nav .nav-link i {
+            width: 20px;
+            margin-right: 0.75rem;
+        }
+        
+        .sidebar-nav .dropdown-menu {
+            background: rgba(0,0,0,0.2);
+            border: none;
+            margin-left: 1rem;
+        }
+        
+        .sidebar-nav .dropdown-item {
+            color: rgba(255,255,255,0.7);
+            padding: 0.5rem 1rem;
+        }
+        
+        .sidebar-nav .dropdown-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        
+        .main-content.expanded {
+            margin-left: 70px;
+        }
+        
+        .sidebar-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 260px;
+            z-index: 1001;
+            background: #667eea;
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-toggle.collapsed {
+            left: 80px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    
+    .sidebar.collapsed {
+        width: 70px;
+    }
+    
+    .sidebar-header {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-brand {
+        font-weight: bold;
+        font-size: 1.1rem;
+        text-decoration: none;
+        color: white;
+    }
+    
+    .sidebar-nav {
+        padding: 1rem 0;
+    }
+    
+    .sidebar-nav .nav-item {
+        margin-bottom: 0.5rem;
+    }
+    
+    .sidebar-nav .nav-link {
+        color: rgba(255,255,255,0.8);
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-nav .nav-link:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+    
+    .sidebar-nav .nav-link i {
+        width: 20px;
+        margin-right: 0.75rem;
+    }
+    
+    .sidebar-nav .dropdown-menu {
+        background: rgba(0,0,0,0.2);
+        border: none;
+        margin-left: 1rem;
+    }
+    
+    .sidebar-nav .dropdown-item {
+        color: rgba(255,255,255,0.7);
+        padding: 0.5rem 1rem;
+    }
+    
+    .sidebar-nav .dropdown-item:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+    
+    .main-content {
+        margin-left: 250px;
+        padding: 2rem;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+    }
+    
+    .main-content.expanded {
+        margin-left: 70px;
+    }
+    
+    .sidebar-toggle {
+        position: fixed;
+        top: 1rem;
+        left: 260px;
+        z-index: 1001;
+        background: #667eea;
+        border: none;
+        color: white;
+        padding: 0.5rem;
+        border-radius: 50%;
+        transition: all 0.3s;
+    }
+    
+    .sidebar-toggle.collapsed {
+        left: 80px;
+    }
+    
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+        }
+        .sidebar.show {
+            transform: translateX(0);
+        }
+        .main-content {
+            margin-left: 0;
+        }
+    }
+</style>
+    
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Mobile Navigation Toggle -->
+    <button class="mobile-nav-toggle d-md-none" onclick="toggleSidebar()">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4 class="mb-0">School System</h4>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul class="nav flex-column">
+                <!-- Student Menu Items -->
+                {% if user.is_student %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'student_dashboard' %}">
+                        <i class="bi bi-speedometer2"></i> My Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'schedule:student_timetable' %}">
+                        <i class="bi bi-calendar3"></i> My Schedule
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'attendance:student_reports' %}">
+                        <i class="bi bi-graph-up"></i> My Attendance
+                    </a>
+                </li>
+                {% endif %}
+                
+                <!-- Teacher Menu Items -->
+                {% if user.is_teacher %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/attendance/">
+                        <i class="bi bi-calendar-check"></i> Take Attendance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'schedule:calendar' %}">
+                        <i class="bi bi-calendar3"></i> My Schedule
+                    </a>
+                </li>
+                {% endif %}
+                
+                <!-- Admin Menu Items -->
+                {% if user.is_admin %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                        <i class="bi bi-shield-check"></i> Admin Dashboard
+                    </a>
+                </li>
+                {% endif %}
+                
+                <!-- Dean Menu Items -->
+                {% if user.is_dean %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'dean_dashboard' %}">
+                        <i class="bi bi-person-badge"></i> Dean Dashboard
+                    </a>
+                </li>
+                {% endif %}
+                
+                <!-- Admin/Dean Common Items -->
+                {% if user.is_admin or user.is_dean %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/attendance/">
+                        <i class="bi bi-calendar-check"></i> Attendance
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% if user.is_admin or user.is_dean %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'manage_users' %}">
+                        <i class="bi bi-people"></i>
+                        <span class="nav-text">Manage Users</span>
+                    </a>
+                </li>
+              
+                {% endif %}
+                
+                {% if user.is_admin %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#userManagement">
+                        <i class="bi bi-person-gear"></i> User Management
+                    </a>
+                    <div class="collapse" id="userManagement">
+                        <ul class="nav flex-column ms-3">
+                            <li><a class="nav-link" href="{% url 'create_user' %}"><i class="bi bi-person-plus"></i> Create User</a></li>
+                            <li><a class="nav-link" href="{% url 'manage_users' %}"><i class="bi bi-people"></i> Manage Users</a></li>
+                            <li><a class="nav-link" href="{% url 'create_dean_profile' %}"><i class="bi bi-person-badge"></i> Create Dean</a></li>
+                        </ul>
+                    </div>
+                </li>
+                {% endif %}
+                
+                {% if user.is_admin or user.is_dean %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#academicManagement">
+                        <i class="bi bi-building"></i> Academic Management
+                    </a>
+                    <div class="collapse" id="academicManagement">
+                        <ul class="nav flex-column ms-3">
+                            <li><a class="nav-link" href="{% url 'academics:manage_departments' %}"><i class="bi bi-buildings"></i> Departments</a></li>
+                            <li><a class="nav-link" href="{% url 'academics:manage_classes' %}"><i class="bi bi-collection"></i> Classes</a></li>
+                            <li><a class="nav-link" href="{% url 'academics:manage_courses' %}"><i class="bi bi-book"></i> Courses</a></li>
+                        </ul>
+                    </div>
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#scheduleManagement">
+                        <i class="bi bi-calendar-week"></i> Schedule Management
+                    </a>
+                    <div class="collapse" id="scheduleManagement">
+                        <ul class="nav flex-column ms-3">
+                            <li><a class="nav-link" href="{% url 'schedule:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            <li><a class="nav-link" href="{% url 'schedule:schedule_list' %}"><i class="bi bi-calendar-check"></i> Schedules</a></li>
+                            <li><a class="nav-link" href="{% url 'schedule:classroom_list' %}"><i class="bi bi-door-open"></i> Classrooms</a></li>
+                            <li><a class="nav-link" href="{% url 'schedule:student_enrollment' %}"><i class="bi bi-person-plus"></i> Enrollments</a></li>
+                            <li><a class="nav-link" href="{% url 'schedule:calendar' %}"><i class="bi bi-calendar3"></i> Calendar View</a></li>
+                        </ul>
+                    </div>
+                </li>
+                {% endif %}
+                
+                {% if user.is_admin or user.is_student_affair or user.is_dean %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#studentManagement">
+                        <i class="bi bi-people"></i> Students
+                    </a>
+                    <div class="collapse" id="studentManagement">
+                        <ul class="nav flex-column ms-3">
+                            <li><a class="nav-link" href="{% url 'manage_students' %}"><i class="bi bi-list"></i> View Students</a></li>
+                            <li><a class="nav-link" href="{% url 'add_student' %}"><i class="bi bi-plus"></i> Add Student</a></li>
+                            <li><a class="nav-link" href="{% url 'student_reports' %}"><i class="bi bi-file-earmark-text"></i> Reports</a></li>
+                            <li><a class="nav-link" href="{% url 'individual_performance_report' %}"><i class="bi bi-person-lines-fill"></i> Performance Report</a></li>
+                        </ul>
+                    </div>
+                </li>
+                {% endif %}
+                
+                <li class="nav-item mt-auto">
+                    <a class="nav-link" href="#" data-bs-toggle="collapse" data-bs-target="#userProfile">
+                        <i class="bi bi-person-circle"></i> {{ user.get_full_name|default:user.username }}
+                    </a>
+                    <div class="collapse" id="userProfile">
+                        <ul class="nav flex-column ms-3">
+                            <li><small class="text-muted px-3">{{ user.get_role_display }}</small></li>
+                            <li><a class="nav-link" href="#"><i class="bi bi-person"></i> Profile</a></li>
+                            <li><a class="nav-link" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="bi bi-list"></i>
+    </button>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        {% block content %}
+        <div class="container-fluid">
+            <h1>Welcome to School Attendance System</h1>
+            <p>Please select an option from the sidebar to get started.</p>
+        </div>
+        {% endblock %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Sidebar toggle functionality
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            const toggleBtn = document.getElementById('sidebar-toggle');
+            
+            // For mobile
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('show');
+            } else {
+                // For desktop
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                if (toggleBtn) toggleBtn.classList.toggle('collapsed');
+            }
+        }
+
+        // Initialize event listeners when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Desktop sidebar toggle
+            const desktopToggle = document.getElementById('sidebar-toggle');
+            if (desktopToggle) {
+                desktopToggle.addEventListener('click', toggleSidebar);
+            }
+
+            // Close mobile sidebar when clicking outside
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    const sidebar = document.getElementById('sidebar');
+                    const toggleBtn = document.querySelector('.mobile-nav-toggle');
+                    
+                    if (sidebar && toggleBtn && !sidebar.contains(event.target) && !toggleBtn.contains(event.target)) {
+                        sidebar.classList.remove('show');
+                    }
+                }
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar && window.innerWidth > 768) {
+                    sidebar.classList.remove('show');
+                }
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

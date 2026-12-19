@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dean Dashboard - {{ department.name }} - University Attendance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0 text-primary">
+                        <i class="bi bi-person-badge"></i> {{ department.name }} Department
+                    </h1>
+                    <p class="text-muted mb-0">Dean: {{ dean_profile.dean.get_full_name }} • Department Management Dashboard</p>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'academics:add_class' %}" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Add Class
+                    </a>
+                    <a href="{% url 'academics:add_course' %}" class="btn btn-primary">
+                        <i class="bi bi-book"></i> Add Course
+                    </a>
+                    <a href="{% url 'schedule:dashboard' %}" class="btn btn-outline-info">
+                        <i class="bi bi-calendar3"></i> Schedule Management
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Total Students</p>
+                            <h3 class="mb-0 fw-bold">{{ total_students }}</h3>
+                            <small class="opacity-75">{{ active_students }} active</small>
+                        </div>
+                        <i class="bi bi-people display-4 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Total Teachers</p>
+                            <h3 class="mb-0 fw-bold">{{ total_teachers }}</h3>
+                            <small class="opacity-75">Department faculty</small>
+                        </div>
+                        <i class="bi bi-person-workspace display-4 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Total Courses</p>
+                            <h3 class="mb-0 fw-bold">{{ total_courses }}</h3>
+                            <small class="opacity-75">Active offerings</small>
+                        </div>
+                        <i class="bi bi-book display-4 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);">
+                <div class="card-body text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 small" style="opacity: 0.7;">Total Classes</p>
+                            <h3 class="mb-0 fw-bold">{{ total_classes }}</h3>
+                            <small style="opacity: 0.7;">Year levels & sections</small>
+                        </div>
+                        <i class="bi bi-collection display-4" style="opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Health Alerts -->
+    {% if students_without_class or courses_without_schedule %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-warning shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Department Attention Required</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% if students_without_class %}
+                        <div class="col-md-6">
+                            <div class="alert alert-warning">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ students_without_class }}</strong> students without assigned classes
+                                    </div>
+                                    <div class="btn-group">
+                                        <a href="{% url 'manage_students' %}" class="btn btn-sm btn-outline-warning">Assign</a>
+                                        <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#studentsWithoutClassList" aria-expanded="false">View</button>
+                                    </div>
+                                </div>
+                                <div class="collapse mt-2" id="studentsWithoutClassList">
+                                    <div class="list-group small">
+                                        {% for sp in students_without_class_list %}
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>{{ sp.student.get_full_name|default:sp.student.username }}</span>
+                                            <a href="{% url 'manage_students' %}?search={{ sp.student.username }}" class="btn btn-sm btn-outline-primary">Open</a>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if courses_without_schedule %}
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ courses_without_schedule }}</strong> courses without schedules
+                                    </div>
+                                    <div class="btn-group">
+                                        <a href="{% url 'schedule:dashboard' %}" class="btn btn-sm btn-outline-info">Schedule</a>
+                                        <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#coursesWithoutScheduleList" aria-expanded="false">View</button>
+                                    </div>
+                                </div>
+                                <div class="collapse mt-2" id="coursesWithoutScheduleList">
+                                    <div class="list-group small">
+                                        {% for c in courses_without_schedule_list %}
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>{{ c.code }} - {{ c.name|truncatechars:40 }}</span>
+                                            <a href="{% url 'academics:edit_course' c.id %}" class="btn btn-sm btn-outline-primary">Open</a>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Classes Management -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-collection"></i> Department Classes</h6>
+                    <a href="{% url 'academics:manage_classes' %}" class="btn btn-outline-light btn-sm">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if classes_with_stats %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Class</th>
+                                        <th>Year</th>
+                                        <th>Students</th>
+                                        <th>Courses</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for class in classes_with_stats %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ class.code }}</strong>
+                                            {% if class.section %}<br><small class="text-muted">Section {{ class.section }}</small>{% endif %}
+                                        </td>
+                                        <td><span class="badge bg-secondary">Year {{ class.year_level }}</span></td>
+                                        <td><span class="badge bg-success">{{ class.student_count }}</span></td>
+                                        <td><span class="badge bg-primary">{{ class.course_count }}</span></td>
+                                        <td>
+                                            <a href="{% url 'academics:class_detail' class.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-collection display-1 text-muted"></i>
+                            <p class="text-muted mt-2">No classes found for your department</p>
+                            <a href="{% url 'academics:add_class' %}" class="btn btn-primary">Create First Class</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Management -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-book"></i> Department Courses</h6>
+                    <a href="{% url 'academics:manage_courses' %}" class="btn btn-outline-light btn-sm">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if courses_with_stats %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Course</th>
+                                        <th>Teacher</th>
+                                        <th>Class</th>
+                                        <th>Students</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for course in courses_with_stats %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ course.code }}</strong>
+                                            <br><small class="text-muted">{{ course.name|truncatechars:25 }}</small>
+                                        </td>
+                                        <td>
+                                            {% if course.teacher %}
+                                                {{ course.teacher.get_full_name|default:course.teacher.username }}
+                                            {% else %}
+                                                <span class="text-danger">Not assigned</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if course.class_assigned %}
+                                                {{ course.class_assigned.code }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="badge bg-info">{{ course.enrolled_students_count }}</span></td>
+                                        <td>
+                                            <a href="{% url 'academics:edit_course' course.id %}" class="btn btn-sm btn-outline-success">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-book display-1 text-muted"></i>
+                            <p class="text-muted mt-2">No courses found for your department</p>
+                            <a href="{% url 'academics:add_course' %}" class="btn btn-success">Create First Course</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teachers and Recent Activity Row -->
+    <div class="row">
+        <!-- Department Teachers -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-person-workspace"></i> Department Faculty</h6>
+                    <span class="badge bg-light text-dark">{{ total_teachers }} teachers</span>
+                </div>
+                <div class="card-body">
+                    {% if teachers_with_stats %}
+                        <div class="list-group list-group-flush">
+                            {% for teacher in teachers_with_stats %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <strong>{{ teacher.get_full_name|default:teacher.username }}</strong>
+                                    <br><small class="text-muted">{{ teacher.email|default:"No email" }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-primary">{{ teacher.course_count }} courses</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if teachers_with_stats|length >= 10 %}
+                        <div class="text-center mt-3">
+                            <a href="{% url 'manage_users' %}?role=teacher" class="btn btn-outline-info btn-sm">View All Teachers</a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-person-workspace display-1 text-muted"></i>
+                            <p class="text-muted mt-2">No teachers assigned to your department</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Attendance Activity -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> Recent Department Activity</h6>
+                    <a href="/attendance/reports/" class="btn btn-outline-dark btn-sm">View Reports</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_attendance %}
+                        <div class="list-group list-group-flush">
+                            {% for attendance in recent_attendance %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <strong>{{ attendance.student.get_full_name|default:attendance.student.username }}</strong>
+                                    <br><small class="text-muted">{{ attendance.course.code }} • {{ attendance.date|date:"M d, H:i" }}</small>
+                                </div>
+                                <div>
+                                    {% if attendance.status == 'present' %}
+                                        <span class="badge bg-success">Present</span>
+                                    {% elif attendance.status == 'late' %}
+                                        <span class="badge bg-warning">Late</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Absent</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-calendar-x display-1 text-muted"></i>
+                            <p class="text-muted mt-2">No recent attendance records</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Row -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'manage_students' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-people"></i><br>
+                                <span class="small">Manage Students</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'academics:manage_classes' %}" class="btn btn-outline-success w-100">
+                                <i class="bi bi-collection"></i><br>
+                                <span class="small">Manage Classes</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'academics:manage_courses' %}" class="btn btn-outline-info w-100">
+                                <i class="bi bi-book"></i><br>
+                                <span class="small">Manage Courses</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'schedule:dashboard' %}" class="btn btn-outline-warning w-100">
+                                <i class="bi bi-calendar3"></i><br>
+                                <span class="small">Schedule Management</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #eee;
+}
+.list-group-item:last-child {
+    border-bottom: none;
+}
+.badge {
+    font-size: 0.75em;
+}
+.display-4 {
+    font-size: 2.5rem;
+}
+.btn-outline-light:hover {
+    color: #000;
+}
+</style>
+{% endblock %}

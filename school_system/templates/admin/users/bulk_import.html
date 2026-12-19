@@ -1,0 +1,61 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block title %}Bulk Import Users{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label='users' %}">Users</a>
+&rsaquo; <a href="{% url 'admin:users_customuser_changelist' %}">Custom users</a>
+&rsaquo; Bulk Import
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="module aligned">
+    <h1>Bulk Import Users</h1>
+    
+    <div class="form-row">
+        <div class="help">
+            <h3>Instructions:</h3>
+            <ol>
+                <li>Prepare a CSV file with the following columns (in order):
+                    <ul>
+                        <li><strong>Username</strong> (required)</li>
+                        <li><strong>Email</strong> (required)</li>
+                        <li><strong>First Name</strong> (required)</li>
+                        <li><strong>Last Name</strong> (required)</li>
+                        <li><strong>Role</strong> (required: admin, teacher, student, student_affair)</li>
+                        <li><strong>Student ID</strong> (optional, for students)</li>
+                        <li><strong>Phone Number</strong> (optional)</li>
+                    </ul>
+                </li>
+                <li>Include a header row in your CSV file</li>
+                <li>Default password will be set to: <code>defaultpass123</code></li>
+                <li>Users should change their password on first login</li>
+            </ol>
+            
+            <h4>Sample CSV Format:</h4>
+            <pre>Username,Email,First Name,Last Name,Role,Student ID,Phone Number
+john_doe,john@example.com,John,Doe,student,STU001,123-456-7890
+jane_smith,jane@example.com,Jane,Smith,teacher,,987-654-3210</pre>
+        </div>
+    </div>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+            <div>
+                <label for="csv_file">Select CSV File:</label>
+                <input type="file" name="csv_file" id="csv_file" accept=".csv" required>
+            </div>
+        </div>
+        
+        <div class="submit-row">
+            <input type="submit" value="Import Users" class="default">
+            <a href="{% url 'admin:users_customuser_changelist' %}" class="button cancel-link">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

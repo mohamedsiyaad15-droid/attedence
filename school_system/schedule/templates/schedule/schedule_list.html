@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Schedule Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-check me-2"></i>Schedule Management</h2>
+                <div class="btn-group">
+                    <a href="{% url 'schedule:dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Dashboard
+                    </a>
+                    <a href="{% url 'schedule:schedule_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Create Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-2">
+                            {{ filter_form.department }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.course }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.teacher }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.classroom }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.day_of_week }}
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-1"></i>Filter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedules Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Schedules ({{ schedules.paginator.count }} total)</h5>
+                    <a href="{% url 'schedule:calendar' %}" class="btn btn-sm btn-outline-info">
+                        <i class="fas fa-calendar me-1"></i>Calendar View
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if schedules %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Course</th>
+                                        <th>Teacher</th>
+                                        <th>Day & Time</th>
+                                        <th>Classroom</th>
+                                        <th>Semester</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for schedule in schedules %}
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <strong>{{ schedule.course.name }}</strong>
+                                                <br><small class="text-muted">{{ schedule.course.course_code }}</small>
+                                                {% if schedule.course.class_assigned %}
+                                                <br><small class="badge bg-secondary">{{ schedule.course.class_assigned.name }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-user-tie me-2 text-muted"></i>
+                                                {{ schedule.teacher.get_full_name }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary mb-1">{{ schedule.get_day_of_week_display }}</span>
+                                            <br><small>{{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}</small>
+                                            <br><small class="text-muted">({{ schedule.get_duration_hours|floatformat:1 }}h)</small>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-door-open me-2 text-muted"></i>
+                                                <div>
+                                                    <strong>{{ schedule.classroom.room_number }}</strong>
+                                                    <br><small class="text-muted">{{ schedule.classroom.capacity }} seats</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                {{ schedule.semester }}
+                                                <br><small class="text-muted">{{ schedule.academic_year }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'schedule:schedule_edit' schedule.pk %}" 
+                                                   class="btn btn-sm btn-outline-primary" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if schedules.has_other_pages %}
+                        <nav aria-label="Schedule pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if schedules.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1">&laquo; First</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ schedules.previous_page_number }}">Previous</a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">Page {{ schedules.number }} of {{ schedules.paginator.num_pages }}</span>
+                                </li>
+
+                                {% if schedules.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ schedules.next_page_number }}">Next</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ schedules.paginator.num_pages }}">Last &raquo;</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No schedules found</h5>
+                            <p class="text-muted">Create your first schedule to get started.</p>
+                            <a href="{% url 'schedule:schedule_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Create Schedule
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-submit form when filters change
+document.addEventListener('DOMContentLoaded', function() {
+    const filterSelects = document.querySelectorAll('#id_department, #id_course, #id_teacher, #id_classroom, #id_day_of_week');
+    
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+});
+</script>
+{% endblock %}

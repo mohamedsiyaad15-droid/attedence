@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Logs - {{ report.name }} - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-clock-history"></i> Report Logs: {{ report.name }}</h2>
+                <a href="{% url 'manage_reports' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Information -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Report Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Report Type:</strong><br>
+                            <span class="badge bg-secondary">{{ report.get_report_type_display }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Frequency:</strong><br>
+                            <span class="badge bg-info">{{ report.get_frequency_display }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Status:</strong><br>
+                            {% if report.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Recipients:</strong><br>
+                            <span class="badge bg-primary">{{ report.recipients.count }} users</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ total_logs }}</h4>
+                            <p class="mb-0 opacity-75">Total Sends</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-send display-4 opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ successful_logs }}</h4>
+                            <p class="mb-0 opacity-75">Successful</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle display-4 opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ failed_logs }}</h4>
+                            <p class="mb-0 opacity-75">Failed</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-x-circle display-4 opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0 fw-bold">{{ total_recipients }}</h4>
+                            <p class="mb-0 opacity-75">Total Recipients</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-people display-4 opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-list-ul"></i> Send History</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if logs %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Recipients</th>
+                                    <th>Status</th>
+                                    <th>Error Message</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if log.success %}
+                                                <i class="bi bi-check-circle text-success me-2"></i>
+                                            {% else %}
+                                                <i class="bi bi-x-circle text-danger me-2"></i>
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ log.sent_at|date:"M d, Y" }}</strong><br>
+                                                <small class="text-muted">{{ log.sent_at|date:"H:i:s" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ log.recipients_count }} users</span>
+                                        {% if log.recipients_list %}
+                                            <br>
+                                            <small class="text-muted">
+                                                {% for recipient in log.recipients_list|slice:":3" %}
+                                                    {{ recipient }}{% if not forloop.last %}, {% endif %}
+                                                {% endfor %}
+                                                {% if log.recipients_list|length > 3 %}
+                                                    ... +{{ log.recipients_list|length|add:"-3" }} more
+                                                {% endif %}
+                                            </small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if log.success %}
+                                            <span class="badge bg-success">Success</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Failed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if log.error_message %}
+                                            <span class="text-danger small">{{ log.error_message|truncatechars:50 }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if log.success %}
+                                            <small class="text-muted">
+                                                {% widthratio log.sent_at.second 1 1 %} sec
+                                            </small>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if logs.has_other_pages %}
+                    <div class="card-footer">
+                        <nav aria-label="Logs pagination">
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if logs.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ logs.previous_page_number }}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for num in logs.paginator.page_range %}
+                                    {% if logs.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if logs.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ logs.next_page_number }}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-clock-history display-1 text-muted"></i>
+                        <h4 class="text-muted mt-3">No Logs Available</h4>
+                        <p class="text-muted">This report hasn't been sent yet.</p>
+                        <a href="{% url 'send_report_now' report.id %}" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Send Report Now
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

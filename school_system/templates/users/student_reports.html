@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Reports - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-person-lines-fill"></i> Student Reports</h2>
+                <a href="{% url 'manage_students' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Students
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-funnel"></i> Filter Students
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label for="department" class="form-label">Department</label>
+                    <select name="department" id="department" class="form-select" onchange="updateClasses()">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="class" class="form-label">Class</label>
+                    <select name="class" id="class" class="form-select" onchange="updateCourses()" disabled>
+                        <option value="">All Classes</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="course" class="form-label">Course</label>
+                    <select name="course" id="course" class="form-select" disabled>
+                        <option value="">All Courses</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="search" class="form-label">Search by Name or Username</label>
+                    <input type="text" name="search" id="search" class="form-control" placeholder="Search students..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary d-block">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Students Found Header -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="mb-0">
+                <i class="bi bi-people"></i> Students Found ({{ total_students }})
+            </h5>
+        </div>
+    </div>
+
+
+    <!-- Students Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Student ID</th>
+                                    <th>Department</th>
+                                    <th>Total Sessions</th>
+                                    <th>Present Sessions</th>
+                                    <th>Attendance Rate</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in recent_students %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: bold;">
+                                                {{ student.get_full_name|default:student.username|slice:":2"|upper }}
+                                            </div>
+                                            <div>
+                                                <div class="fw-medium">{{ student.get_full_name|default:student.username }}</div>
+                                                <small class="text-muted">{{ student.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ student.id }}</td>
+                                    <td>
+                                        {% if student.studentprofile and student.studentprofile.assigned_class %}
+                                            {{ student.studentprofile.assigned_class.department.name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>4</td>
+                                    <td>
+                                        <span class="badge bg-success rounded-pill">3</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress me-2" style="width: 100px; height: 8px;">
+                                                <div class="progress-bar bg-info" role="progressbar" style="width: 75%"></div>
+                                            </div>
+                                            <span class="text-muted small">75%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">Good</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'student_detail_report' student.id %}" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-eye"></i> View Report
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        <i class="bi bi-inbox display-4 text-muted"></i>
+                                        <p class="text-muted mt-2">No students found.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Cascading filter functionality
+function updateClasses() {
+    const departmentSelect = document.getElementById('department');
+    const classSelect = document.getElementById('class');
+    const courseSelect = document.getElementById('course');
+    
+    // Reset class and course dropdowns
+    classSelect.innerHTML = '<option value="">All Classes</option>';
+    courseSelect.innerHTML = '<option value="">All Courses</option>';
+    courseSelect.disabled = true;
+    
+    if (departmentSelect.value) {
+        classSelect.disabled = false;
+        
+        // Fetch classes for selected department
+        fetch(`/academics/api/classes/?department=${departmentSelect.value}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(cls => {
+                    const option = document.createElement('option');
+                    option.value = cls.id;
+                    option.textContent = cls.name;
+                    classSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching classes:', error));
+    } else {
+        classSelect.disabled = true;
+    }
+}
+
+function updateCourses() {
+    const classSelect = document.getElementById('class');
+    const courseSelect = document.getElementById('course');
+    
+    // Reset course dropdown
+    courseSelect.innerHTML = '<option value="">All Courses</option>';
+    
+    if (classSelect.value) {
+        courseSelect.disabled = false;
+        
+        // Fetch courses for selected class
+        fetch(`/academics/api/courses/?class=${classSelect.value}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(course => {
+                    const option = document.createElement('option');
+                    option.value = course.id;
+                    option.textContent = course.name;
+                    courseSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching courses:', error));
+    } else {
+        courseSelect.disabled = true;
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const departmentSelect = document.getElementById('department');
+    if (departmentSelect.value) {
+        updateClasses();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}My Reports - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-envelope-open"></i> My Report Subscriptions</h2>
+                <div class="text-muted">
+                    <i class="bi bi-info-circle"></i> Reports you receive automatically
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-white-50">Subscribed Reports</h6>
+                            <h3 class="mb-0">{{ total_subscribed }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-bell-fill fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); box-shadow: 0 4px 15px rgba(240, 147, 251, 0.3);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-white-50">Recent Deliveries</h6>
+                            <h3 class="mb-0">{{ recent_logs|length }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-envelope-check-fill fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-white-50">Active Reports</h6>
+                            <h3 class="mb-0">{{ reports.paginator.count }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-graph-up fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="mb-0"><i class="bi bi-list-ul"></i> Report Subscriptions</h5>
+                </div>
+                <div class="card-body">
+                    {% if reports %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Report Name</th>
+                                        <th>Type</th>
+                                        <th>Frequency</th>
+                                        <th>Created By</th>
+                                        <th>Last Sent</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for report in reports %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ report.name }}</strong>
+                                            {% if report.departments.exists %}
+                                                <br><small class="text-muted">
+                                                    <i class="bi bi-building"></i> 
+                                                    {% for dept in report.departments.all %}
+                                                        {{ dept.name }}{% if not forloop.last %}, {% endif %}
+                                                    {% endfor %}
+                                                </small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                {{ report.get_report_type_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">
+                                                {{ report.get_frequency_display }}
+                                            </span>
+                                            {% if report.send_time %}
+                                                <br><small class="text-muted">{{ report.send_time }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {{ report.created_by.get_full_name|default:report.created_by.username }}
+                                            <br><small class="text-muted">{{ report.created_at|date:"M d, Y" }}</small>
+                                        </td>
+                                        <td>
+                                            {% if report.last_sent %}
+                                                {{ report.last_sent|date:"M d, Y H:i" }}
+                                            {% else %}
+                                                <span class="text-muted">Never sent</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if report.is_active %}
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle"></i> Active
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-pause-circle"></i> Inactive
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if reports.has_other_pages %}
+                            <nav aria-label="Reports pagination">
+                                <ul class="pagination justify-content-center">
+                                    {% if reports.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ reports.previous_page_number }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for num in reports.paginator.page_range %}
+                                        {% if reports.number == num %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if reports.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ reports.next_page_number }}">Next</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <h4 class="mt-3">No Report Subscriptions</h4>
+                            <p class="text-muted">You are not subscribed to any automated reports yet.</p>
+                            <p class="text-muted">Contact your administrator to be added to report distributions.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Delivery Logs -->
+    {% if recent_logs %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Report Deliveries</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Report</th>
+                                    <th>Sent At</th>
+                                    <th>Recipients</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in recent_logs %}
+                                <tr>
+                                    <td>{{ log.schedule.name }}</td>
+                                    <td>{{ log.sent_at|date:"M d, Y H:i" }}</td>
+                                    <td>{{ log.recipients_count }} recipients</td>
+                                    <td>
+                                        {% if log.success %}
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check"></i> Sent
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x"></i> Failed
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

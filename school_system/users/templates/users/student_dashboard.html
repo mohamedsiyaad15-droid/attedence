@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - University Attendance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Student Dashboard</h1>
+                <div class="text-muted">
+                    <i class="bi bi-person-circle"></i> {{ user.get_full_name|default:user.username }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if student_profile %}
+    <!-- Student Info -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-person-badge"></i> Student Information</h5>
+                            <p><strong>Student ID:</strong> {{ user.student_id|default:"Not assigned" }}</p>
+                            <p><strong>Department:</strong> {{ student_profile.department.name }}</p>
+                            <p><strong>Year of Study:</strong> {{ student_profile.get_year_of_study_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-graph-up"></i> Overall Statistics</h5>
+                            <p><strong>Total Courses:</strong> {{ total_courses }}</p>
+                            <p><strong>Enrollment Date:</strong> {{ student_profile.enrollment_date|date:"M d, Y" }}</p>
+                            <p><strong>Status:</strong> 
+                                {% if student_profile.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Summary -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">My Attendance Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for data in attendance_data %}
+                        <div class="col-xl-4 col-md-6 mb-4">
+                            <div class="card border-left-primary h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ data.course.code }}</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">{{ data.course.name }}</h6>
+                                    
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span>Attendance Rate</span>
+                                            <span>{{ data.percentage }}%</span>
+                                        </div>
+                                        <div class="progress">
+                                            <div class="progress-bar 
+                                                {% if data.percentage >= 90 %}bg-success
+                                                {% elif data.percentage >= 75 %}bg-info
+                                                {% elif data.percentage >= 60 %}bg-warning
+                                                {% else %}bg-danger{% endif %}" 
+                                                style="width: {{ data.percentage }}%"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <div class="text-success">
+                                                <i class="bi bi-check-circle"></i>
+                                                <div><strong>{{ data.present_sessions }}</strong></div>
+                                                <small>Present</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-muted">
+                                                <i class="bi bi-calendar"></i>
+                                                <div><strong>{{ data.total_sessions }}</strong></div>
+                                                <small>Total</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-3">
+                                        {% if data.percentage >= 90 %}
+                                            <span class="badge bg-success w-100">Excellent Attendance</span>
+                                        {% elif data.percentage >= 75 %}
+                                            <span class="badge bg-info w-100">Good Attendance</span>
+                                        {% elif data.percentage >= 60 %}
+                                            <span class="badge bg-warning w-100">Average Attendance</span>
+                                        {% else %}
+                                            <span class="badge bg-danger w-100">Poor Attendance</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="text-center py-5">
+                                <i class="bi bi-calendar-x text-muted" style="font-size: 4rem;"></i>
+                                <h4 class="mt-3 text-muted">No Attendance Records</h4>
+                                <p class="text-muted">Your attendance records will appear here once classes begin.</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- No Student Profile -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                    <h4 class="mt-3 text-warning">Student Profile Not Found</h4>
+                    <p class="text-muted">Your student profile has not been set up yet. Please contact the administration office to complete your registration.</p>
+                    <a href="/auth/logout/" class="btn btn-outline-secondary">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+</style>
+{% endblock %}

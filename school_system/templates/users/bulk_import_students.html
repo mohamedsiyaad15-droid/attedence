@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Import Students - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-upload"></i> Student Registration - Bulk Import</h2>
+                <div class="btn-group">
+                    <a href="{% url 'download_sample_students_excel' %}" class="btn btn-success">
+                        <i class="bi bi-download"></i> Download Excel Sample
+                    </a>
+                    <a href="{% url 'manage_students' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Students
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Instructions Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Import Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-1-circle-fill text-primary"></i> Download Template</h6>
+                            <p class="mb-3">Start by downloading one of our templates with sample data:</p>
+                            <div class="d-grid gap-2 mb-3">
+                                <a href="{% url 'download_sample_students_excel' %}" class="btn btn-success">
+                                    <i class="bi bi-file-earmark-excel"></i> Excel Template (with 20 sample students)
+                                </a>
+                                <a href="{% url 'download_student_template' %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-file-earmark-text"></i> CSV Template (empty format)
+                                </a>
+                            </div>
+                            <div class="alert alert-success">
+                                <i class="bi bi-lightbulb"></i> <strong>Recommended:</strong> Download the Excel template with sample data to see the exact format and test the import process.
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-2-circle-fill text-primary"></i> Required Fields</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle text-success"></i> <strong>username</strong> - Unique login ID</li>
+                                <li><i class="bi bi-check-circle text-success"></i> <strong>first_name</strong> - Student's first name</li>
+                                <li><i class="bi bi-check-circle text-success"></i> <strong>last_name</strong> - Student's last name</li>
+                                <li><i class="bi bi-info-circle text-info"></i> <strong>email</strong> - Optional but recommended</li>
+                            </ul>
+                            <div class="alert alert-warning small">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Default password will be set to <strong>"student123"</strong> for all imported students.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="card">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="mb-0"><i class="bi bi-cloud-upload"></i> Upload Student Data</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="file" class="form-label">Select File</label>
+                            <input type="file" class="form-control" id="file" name="file" 
+                                   accept=".csv,.xlsx,.xls" required>
+                            <div class="form-text">
+                                Supported formats: CSV (.csv), Excel (.xlsx, .xls)
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-lightbulb"></i> Import Process:</h6>
+                            <ul class="mb-2">
+                                <li>Each student will be created with role "Student"</li>
+                                <li>Student profiles will be automatically created</li>
+                                <li>Default password: <strong>"student123"</strong> (students can change later)</li>
+                                <li>Duplicate usernames/emails will be skipped with error messages</li>
+                                <li>Import is performed in a database transaction (all or nothing)</li>
+                            </ul>
+                            <div class="text-primary">
+                                <i class="bi bi-info-circle"></i> <strong>Tip:</strong> You can import up to 1000 students at once for efficient registration.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'manage_students' %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-upload"></i> Import Students
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sample Data Preview -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-table"></i> Sample Data Format</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>username</th>
+                                    <th>first_name</th>
+                                    <th>last_name</th>
+                                    <th>email</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>john_doe</td>
+                                    <td>John</td>
+                                    <td>Doe</td>
+                                    <td>john.doe@university.edu</td>
+                                </tr>
+                                <tr>
+                                    <td>jane_smith</td>
+                                    <td>Jane</td>
+                                    <td>Smith</td>
+                                    <td>jane.smith@university.edu</td>
+                                </tr>
+                                <tr>
+                                    <td>mike_johnson</td>
+                                    <td>Michael</td>
+                                    <td>Johnson</td>
+                                    <td>mike.johnson@university.edu</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            The Excel template includes 20 sample students ready for testing.
+                        </small>
+                        <a href="{% url 'download_sample_students_excel' %}" class="btn btn-sm btn-success">
+                            <i class="bi bi-download"></i> Download Sample Excel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Dean Profiles - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-person-badge"></i> Manage Dean Profiles</h2>
+                <a href="{% url 'create_dean_profile' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create Dean Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Dean Assignments ({{ dean_profiles.count }} total)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Dean</th>
+                                    <th>Department</th>
+                                    <th>Email</th>
+                                    <th>Assigned Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dean_profile in dean_profiles %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-badge me-2 text-warning"></i>
+                                            <div>
+                                                <strong>{{ dean_profile.dean.get_full_name|default:dean_profile.dean.username }}</strong>
+                                                <br><small class="text-muted">{{ dean_profile.dean.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-building me-2 text-primary"></i>
+                                            <div>
+                                                <strong>{{ dean_profile.department.name }}</strong>
+                                                {% if dean_profile.department.description %}
+                                                    <br><small class="text-muted">{{ dean_profile.department.description|truncatechars:50 }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ dean_profile.dean.email|default:"-" }}</td>
+                                    <td>{{ dean_profile.appointed_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-outline-info" title="View Details" data-bs-toggle="modal" data-bs-target="#deanModal{{ dean_profile.id }}">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger" title="Remove Assignment" data-bs-toggle="modal" data-bs-target="#deleteModal{{ dean_profile.id }}">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Dean Details Modal -->
+                                <div class="modal fade" id="deanModal{{ dean_profile.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Dean Profile Details</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6><i class="bi bi-person"></i> Dean Information</h6>
+                                                        <ul class="list-unstyled">
+                                                            <li><strong>Name:</strong> {{ dean_profile.dean.get_full_name|default:dean_profile.dean.username }}</li>
+                                                            <li><strong>Username:</strong> {{ dean_profile.dean.username }}</li>
+                                                            <li><strong>Email:</strong> {{ dean_profile.dean.email|default:"-" }}</li>
+                                                            <li><strong>Status:</strong> 
+                                                                {% if dean_profile.dean.is_active %}
+                                                                    <span class="badge bg-success">Active</span>
+                                                                {% else %}
+                                                                    <span class="badge bg-secondary">Inactive</span>
+                                                                {% endif %}
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6><i class="bi bi-building"></i> Department Information</h6>
+                                                        <ul class="list-unstyled">
+                                                            <li><strong>Name:</strong> {{ dean_profile.department.name }}</li>
+                                                            <li><strong>Code:</strong> {{ dean_profile.department.code|default:"-" }}</li>
+                                                            <li><strong>Description:</strong> {{ dean_profile.department.description|default:"-" }}</li>
+                                                            <li><strong>Assigned:</strong> {{ dean_profile.appointed_date|date:"M d, Y" }}</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Delete Confirmation Modal -->
+                                <div class="modal fade" id="deleteModal{{ dean_profile.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title">Remove Dean Assignment</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="alert alert-warning">
+                                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                                                    <strong>Warning:</strong> This will remove the dean assignment but will not delete the user.
+                                                </div>
+                                                <p>Are you sure you want to remove <strong>{{ dean_profile.dean.get_full_name|default:dean_profile.dean.username }}</strong> as dean of <strong>{{ dean_profile.department.name }}</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="post" action="#" style="display: inline;">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger">Remove Assignment</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <i class="bi bi-inbox display-4 text-muted"></i>
+                                        <p class="text-muted mt-2">No dean profiles found.</p>
+                                        <a href="{% url 'create_dean_profile' %}" class="btn btn-primary">
+                                            <i class="bi bi-plus-circle"></i> Create First Dean Profile
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

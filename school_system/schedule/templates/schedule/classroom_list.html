@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Classroom Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-door-open me-2"></i>Classroom Management</h2>
+                <div class="btn-group">
+                    <a href="{% url 'schedule:dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Dashboard
+                    </a>
+                    <a href="{% url 'schedule:classroom_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Add Classroom
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="get" class="d-flex">
+                <input type="text" name="search" class="form-control" placeholder="Search classrooms..." 
+                       value="{{ request.GET.search }}">
+                <button type="submit" class="btn btn-outline-primary ms-2">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Classrooms -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Classrooms ({{ classrooms.paginator.count }} total)</h5>
+                </div>
+                <div class="card-body">
+                    {% if classrooms %}
+                        <div class="row">
+                            {% for classroom in classrooms %}
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-door-open me-2 text-primary"></i>
+                                                {{ classroom.room_number }}
+                                            </h5>
+                                            <div class="dropdown">
+                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                        type="button" data-bs-toggle="dropdown">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a class="dropdown-item" href="{% url 'schedule:classroom_edit' classroom.pk %}">
+                                                            <i class="fas fa-edit me-2"></i>Edit
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="text-muted">Capacity:</span>
+                                                <span class="badge bg-info">{{ classroom.capacity }} seats</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="text-muted">Department:</span>
+                                                <span class="badge bg-secondary">{{ classroom.department.name }}</span>
+                                            </div>
+                                            {% if classroom.location %}
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="text-muted">Location:</span>
+                                                <span>{{ classroom.location }}</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+
+                                        {% if classroom.equipment %}
+                                        <div class="mb-3">
+                                            <small class="text-muted">Equipment:</small>
+                                            <p class="small">{{ classroom.equipment|truncatewords:10 }}</p>
+                                        </div>
+                                        {% endif %}
+
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                Added {{ classroom.created_at|date:"M d, Y" }}
+                                            </small>
+                                            {% if classroom.is_active %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Inactive</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if classrooms.has_other_pages %}
+                        <nav aria-label="Classroom pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if classrooms.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">&laquo; First</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ classrooms.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Previous</a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">Page {{ classrooms.number }} of {{ classrooms.paginator.num_pages }}</span>
+                                </li>
+
+                                {% if classrooms.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ classrooms.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Next</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ classrooms.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Last &raquo;</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-door-closed fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No classrooms found</h5>
+                            <p class="text-muted">Add your first classroom to get started.</p>
+                            <a href="{% url 'schedule:classroom_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Add Classroom
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,432 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}System Administration Dashboard - University Attendance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0 text-primary"><i class="bi bi-shield-check"></i> System Administration</h1>
+                    <p class="text-muted mb-0">Complete system overview and management</p>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'create_user' %}" class="btn btn-success">
+                        <i class="bi bi-person-plus"></i> Add User
+                    </a>
+                    <a href="{% url 'manage_users' %}" class="btn btn-primary">
+                        <i class="bi bi-people"></i> Manage Users
+                    </a>
+                    <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-gear"></i> Django Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Total Users</p>
+                            <h4 class="mb-0 fw-bold">{{ total_users }}</h4>
+                        </div>
+                        <i class="bi bi-people display-6 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Students</p>
+                            <h4 class="mb-0 fw-bold">{{ total_students }}</h4>
+                        </div>
+                        <i class="bi bi-mortarboard display-6 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Teachers</p>
+                            <h4 class="mb-0 fw-bold">{{ total_teachers }}</h4>
+                        </div>
+                        <i class="bi bi-person-workspace display-6 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);">
+                <div class="card-body text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 small" style="opacity: 0.7;">Deans</p>
+                            <h4 class="mb-0 fw-bold">{{ total_deans }}</h4>
+                        </div>
+                        <i class="bi bi-person-badge display-6" style="opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #fd79a8 0%, #fdcb6e 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Departments</p>
+                            <h4 class="mb-0 fw-bold">{{ total_departments }}</h4>
+                        </div>
+                        <i class="bi bi-building display-6 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75 small">Courses</p>
+                            <h4 class="mb-0 fw-bold">{{ total_courses }}</h4>
+                        </div>
+                        <i class="bi bi-book display-6 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Secondary Statistics -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Classes</p>
+                            <h5 class="mb-0 fw-bold text-dark">{{ total_classes }}</h5>
+                        </div>
+                        <i class="bi bi-collection text-primary" style="font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Schedules</p>
+                            <h5 class="mb-0 fw-bold text-dark">{{ total_schedules }}</h5>
+                        </div>
+                        <i class="bi bi-calendar3 text-info" style="font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Classrooms</p>
+                            <h5 class="mb-0 fw-bold text-dark">{{ total_classrooms }}</h5>
+                        </div>
+                        <i class="bi bi-door-open text-success" style="font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-success mb-1 small">Active Users</p>
+                            <h5 class="mb-0 fw-bold text-success">{{ active_users }}</h5>
+                            <small class="text-muted">{{ inactive_users }} inactive</small>
+                        </div>
+                        <i class="bi bi-check-circle text-success" style="font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Health Alerts -->
+    {% if students_without_profile or courses_without_teacher or inactive_courses %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-warning shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="bi bi-exclamation-triangle"></i> System Health Alerts</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% if students_without_profile %}
+                        <div class="col-md-4">
+                            <div class="alert alert-warning">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ students_without_profile }}</strong> students without profiles
+                                    </div>
+                                    <div class="btn-group">
+                                        <a href="{% url 'manage_students' %}" class="btn btn-sm btn-outline-warning">Fix</a>
+                                        <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#studentsWithoutProfileList" aria-expanded="false">View</button>
+                                    </div>
+                                </div>
+                                <div class="collapse mt-2" id="studentsWithoutProfileList">
+                                    <div class="list-group small">
+                                        {% for s in students_without_profile_list %}
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>{{ s.get_full_name|default:s.username }}</span>
+                                            <a href="{% url 'edit_user' s.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if courses_without_teacher %}
+                        <div class="col-md-4">
+                            <div class="alert alert-danger">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ courses_without_teacher }}</strong> courses without teachers
+                                    </div>
+                                    <div class="btn-group">
+                                        <a href="{% url 'academics:manage_courses' %}" class="btn btn-sm btn-outline-danger">Fix</a>
+                                        <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#coursesWithoutTeacherList" aria-expanded="false">View</button>
+                                    </div>
+                                </div>
+                                <div class="collapse mt-2" id="coursesWithoutTeacherList">
+                                    <div class="list-group small">
+                                        {% for c in courses_without_teacher_list %}
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>{{ c.code }} - {{ c.name|truncatechars:40 }}</span>
+                                            <a href="{% url 'academics:edit_course' c.id %}" class="btn btn-sm btn-outline-primary">Assign</a>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if inactive_courses %}
+                        <div class="col-md-4">
+                            <div class="alert alert-info">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ inactive_courses }}</strong> inactive courses
+                                    </div>
+                                    <div class="btn-group">
+                                        <a href="{% url 'academics:manage_courses' %}" class="btn btn-sm btn-outline-info">Review</a>
+                                        <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#inactiveCoursesList" aria-expanded="false">View</button>
+                                    </div>
+                                </div>
+                                <div class="collapse mt-2" id="inactiveCoursesList">
+                                    <div class="list-group small">
+                                        {% for c in inactive_courses_list %}
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>{{ c.code }} - {{ c.name|truncatechars:40 }}</span>
+                                            <a href="{% url 'academics:edit_course' c.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Department Statistics -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-building"></i> Department Overview</h6>
+                </div>
+                <div class="card-body">
+                    {% if department_stats %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>Students</th>
+                                        <th>Teachers</th>
+                                        <th>Courses</th>
+                                        <th>Classes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dept in department_stats %}
+                                    <tr>
+                                        <td><strong>{{ dept.name }}</strong></td>
+                                        <td><span class="badge bg-success">{{ dept.student_count }}</span></td>
+                                        <td><span class="badge bg-info">{{ dept.teacher_count }}</span></td>
+                                        <td><span class="badge bg-primary">{{ dept.course_count }}</span></td>
+                                        <td><span class="badge bg-secondary">{{ dept.class_count }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No department data available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Users -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="bi bi-person-plus"></i> Recent Users</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_users %}
+                        <div class="list-group list-group-flush">
+                            {% for user in recent_users %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                    <br><small class="text-muted">{{ user.get_role_display }} • {{ user.date_joined|date:"M d, Y" }}</small>
+                                </div>
+                                <div>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'manage_users' %}" class="btn btn-outline-success btn-sm">View All Users</a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No recent users found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Attendance Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> Recent Attendance Activity</h6>
+                    <a href="/attendance/reports/" class="btn btn-outline-light btn-sm">View All Reports</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_attendance %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Course</th>
+                                        <th>Date & Time</th>
+                                        <th>Status</th>
+                                        <th>Marked By</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for attendance in recent_attendance %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ attendance.student.get_full_name|default:attendance.student.username }}</strong>
+                                            <br><small class="text-muted">{{ attendance.student.username }}</small>
+                                        </td>
+                                        <td>
+                                            <strong>{{ attendance.course.code }}</strong>
+                                            <br><small class="text-muted">{{ attendance.course.name|truncatechars:30 }}</small>
+                                        </td>
+                                        <td>{{ attendance.date|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            {% if attendance.status == 'present' %}
+                                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Present</span>
+                                            {% elif attendance.status == 'late' %}
+                                                <span class="badge bg-warning"><i class="bi bi-clock"></i> Late</span>
+                                            {% else %}
+                                                <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Absent</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ attendance.marked_by.get_full_name|default:attendance.marked_by.username }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-calendar-x display-1 text-muted"></i>
+                            <p class="text-muted mt-2">No recent attendance records found</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #eee;
+}
+.list-group-item:last-child {
+    border-bottom: none;
+}
+.badge {
+    font-size: 0.75em;
+}
+.display-6 {
+    font-size: 2rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk Import Students - University Attendance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Bulk Import Students</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Instructions:</h5>
+                            <ol>
+                                <li>Prepare a CSV file with the following columns (in order):
+                                    <ul>
+                                        <li><strong>Username</strong> (required)</li>
+                                        <li><strong>Email</strong> (required)</li>
+                                        <li><strong>First Name</strong> (required)</li>
+                                        <li><strong>Last Name</strong> (required)</li>
+                                        <li><strong>Student ID</strong> (optional)</li>
+                                        <li><strong>Phone Number</strong> (optional)</li>
+                                        <li><strong>Department Code</strong> (optional)</li>
+                                    </ul>
+                                </li>
+                                <li>Include a header row in your CSV file</li>
+                                <li>Default password will be set to: <code>defaultpass123</code></li>
+                                <li>Students should change their password on first login</li>
+                            </ol>
+                            
+                            <h6>Sample CSV Format:</h6>
+                            <pre class="bg-light p-3 rounded">Username,Email,First Name,Last Name,Student ID,Phone Number,Department Code
+john_doe,john@example.com,John,Doe,STU001,123-456-7890,CS
+jane_smith,jane@example.com,Jane,Smith,STU002,987-654-3210,MATH</pre>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <a href="{% url 'download_student_sample' %}" class="btn btn-success w-100">
+                                    <i class="bi bi-download"></i> Download Sample CSV File
+                                </a>
+                                <small class="text-muted d-block mt-1">Download this template to see the exact format required</small>
+                            </div>
+                            
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="csv_file" class="form-label">Select CSV File:</label>
+                                    <input type="file" class="form-control" name="csv_file" id="csv_file" accept=".csv" required>
+                                </div>
+                                
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    <strong>Warning:</strong> This will create new user accounts. 
+                                    Existing usernames will be skipped.
+                                </div>
+                                
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a href="{% url 'manage_students' %}" class="btn btn-secondary me-md-2">Cancel</a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-upload"></i> Import Students
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Classes - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-collection"></i> Manage Classes</h2>
+                <div>
+                    <a href="{% url 'academics:bulk_assign_students' %}" class="btn btn-info me-2">
+                        <i class="bi bi-upload"></i> Bulk Assign Students
+                    </a>
+                    <a href="{% url 'academics:add_class' %}" class="btn btn-success">
+                        <i class="bi bi-plus-lg"></i> Create Class
+                    </a>
+                    <a href="{% url 'academics:export_classes_excel' %}" class="btn btn-outline-success">
+                        <i class="bi bi-download"></i> Export Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-10">
+                            <label for="search" class="form-label">Search Classes</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ search_query }}" placeholder="Search by class name...">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Classes Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Classes List ({{ classes.count }} total)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Class Name</th>
+                                    <th>Department</th>
+                                    <th>Year Level</th>
+                                    <th>Section</th>
+                                    <th>Capacity</th>
+                                    <th>Courses</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for class in classes %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-collection me-2 text-primary"></i>
+                                            <strong>{{ class.name }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ class.department.name }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">Year {{ class.year_level }}</span>
+                                    </td>
+                                    <td>{{ class.section }}</td>
+                                    <td>
+                                        <i class="bi bi-people"></i> {{ class.capacity }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ class.courses.count }} courses</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{% url 'academics:assign_students_to_class' class.id %}" 
+                                               class="btn btn-outline-primary" 
+                                               title="Assign Students">
+                                                <i class="bi bi-person-plus"></i>
+                                            </a>
+                                            <a href="{% url 'academics:edit_class' class.id %}" 
+                                               class="btn btn-outline-warning" 
+                                               title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" 
+                                                    class="btn btn-outline-danger" 
+                                                    title="Delete"
+                                                    onclick="confirmDelete('{{ class.name }}', '{{ class.id }}')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Class Details Modal -->
+                                <div class="modal fade" id="classModal{{ class.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">{{ class.name }} - Details</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6><i class="bi bi-info-circle"></i> Class Information</h6>
+                                                        <ul class="list-unstyled">
+                                                            <li><strong>Name:</strong> {{ class.name }}</li>
+                                                            <li><strong>Department:</strong> {{ class.department.name }}</li>
+                                                            <li><strong>Year Level:</strong> {{ class.year_level }}</li>
+                                                            <li><strong>Section:</strong> {{ class.section }}</li>
+                                                            <li><strong>Capacity:</strong> {{ class.capacity }} students</li>
+                                                            <li><strong>Created:</strong> {{ class.created_at|date:"M d, Y" }}</li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6><i class="bi bi-book"></i> Courses ({{ class.courses.count }})</h6>
+                                                        {% if class.courses.exists %}
+                                                            <ul class="list-group list-group-flush">
+                                                                {% for course in class.courses.all %}
+                                                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                                                    <span>{{ course.name }}</span>
+                                                                    <small class="text-muted">{{ course.teacher.get_full_name|default:course.teacher.username }}</small>
+                                                                </li>
+                                                                {% endfor %}
+                                                            </ul>
+                                                        {% else %}
+                                                            <p class="text-muted">No courses assigned to this class.</p>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <i class="bi bi-inbox display-4 text-muted"></i>
+                                        <p class="text-muted mt-2">No classes found.</p>
+                                        <a href="{% url 'academics:add_class' %}" class="btn btn-primary">
+                                            <i class="bi bi-plus-circle"></i> Create First Class
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(className, classId) {
+    if (confirm(`Are you sure you want to delete the class "${className}"? This action cannot be undone and will remove all associated data.`)) {
+        // Create a form and submit it
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/academics/classes/delete/${classId}/`;
+        
+        // Add CSRF token
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (csrfToken) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrfToken.value;
+            form.appendChild(csrfInput);
+        }
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

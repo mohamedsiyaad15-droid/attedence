@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<style>
+    .fc-event {
+        border-radius: 4px;
+        border: none;
+        font-size: 0.85em;
+    }
+    .fc-event-title {
+        font-weight: 600;
+    }
+    .schedule-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar me-2"></i>{{ title }}</h2>
+                <div class="btn-group">
+                    <a href="{% url 'schedule:dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                    </a>
+                    {% if user.is_admin or user.is_dean %}
+                    <a href="{% url 'schedule:schedule_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Add Schedule
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Container -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Details Modal -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="scheduleModalLabel">Schedule Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="scheduleDetails">
+                    <!-- Schedule details will be populated here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var scheduleData = {{ calendar_data|safe }};
+    
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        slotMinTime: '07:00:00',
+        slotMaxTime: '22:00:00',
+        weekends: true,
+        height: 'auto',
+        events: scheduleData,
+        eventClick: function(info) {
+            showScheduleDetails(info.event);
+        },
+        eventDidMount: function(info) {
+            // Add tooltip
+            info.el.setAttribute('title', 
+                info.event.extendedProps.course + '\n' +
+                'Teacher: ' + info.event.extendedProps.teacher + '\n' +
+                'Room: ' + info.event.extendedProps.classroom + '\n' +
+                'Credits: ' + info.event.extendedProps.credits
+            );
+        }
+    });
+    
+    calendar.render();
+    
+    function showScheduleDetails(event) {
+        var details = `
+            <div class="row">
+                <div class="col-sm-4"><strong>Course:</strong></div>
+                <div class="col-sm-8">${event.extendedProps.course}</div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-sm-4"><strong>Teacher:</strong></div>
+                <div class="col-sm-8">${event.extendedProps.teacher}</div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-sm-4"><strong>Classroom:</strong></div>
+                <div class="col-sm-8">${event.extendedProps.classroom}</div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-sm-4"><strong>Time:</strong></div>
+                <div class="col-sm-8">${event.startStr} - ${event.endStr}</div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-sm-4"><strong>Credits:</strong></div>
+                <div class="col-sm-8">${event.extendedProps.credits}</div>
+            </div>
+        `;
+        
+        document.getElementById('scheduleDetails').innerHTML = details;
+        document.getElementById('scheduleModalLabel').textContent = event.extendedProps.course;
+        
+        var modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+        modal.show();
+    }
+    
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft' && e.ctrlKey) {
+            calendar.prev();
+        } else if (e.key === 'ArrowRight' && e.ctrlKey) {
+            calendar.next();
+        } else if (e.key === 't' && e.ctrlKey) {
+            calendar.today();
+            e.preventDefault();
+        }
+    });
+});
+</script>
+{% endblock %}

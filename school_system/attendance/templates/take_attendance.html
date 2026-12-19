@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Take Attendance - {{ course.name }}{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-check-square"></i> Take Attendance</h2>
+        <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Course Info -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="card-title mb-1">{{ course.name }}</h5>
+                    <p class="card-text text-muted">
+                        <span class="badge bg-primary me-2">{{ course.code }}</span>
+                        {{ course.description|default:"No description available" }}
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <h4 class="text-primary mb-0">{{ students|length }}</h4>
+                    <small class="text-muted">Total Students</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Form -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-people"></i> Student List
+                <small class="text-muted ms-2">{{ "now"|date:"F d, Y - g:i A" }}</small>
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if students %}
+                <form method="post" id="attendanceForm">
+                    {% csrf_token %}
+                    
+                    <!-- Quick Actions -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-success btn-sm" onclick="markAll('present')">
+                                    <i class="bi bi-check-all"></i> Mark All Present
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="markAll('absent')">
+                                    <i class="bi bi-x-circle"></i> Mark All Absent
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll()">
+                                    <i class="bi bi-arrow-clockwise"></i> Clear All
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span class="badge bg-success me-1">Present: <span id="presentCount">0</span></span>
+                            <span class="badge bg-danger me-1">Absent: <span id="absentCount">0</span></span>
+                            <span class="badge bg-warning">Late: <span id="lateCount">0</span></span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="5%">#</th>
+                                    <th width="40%">Student Name</th>
+                                    <th width="20%">Student ID</th>
+                                    <th width="25%">Attendance Status</th>
+                                    <th width="10%">Quick</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                    <span class="text-white small">{{ student.student.first_name|first }}{{ student.student.last_name|first }}</span>
+                                                </div>
+                                                <div>
+                                                    <strong>{{ student.student.first_name }} {{ student.student.last_name }}</strong>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">{{ student.student_id }}</span>
+                                        </td>
+                                        <td>
+                                            <select name="{{ student.student.id }}" class="form-select form-select-sm attendance-select" onchange="updateCounts()">
+                                                <option value="">Select Status</option>
+                                                <option value="present">Present</option>
+                                                <option value="absent">Absent</option>
+                                                <option value="late">Late</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-success btn-sm" onclick="setStatus('{{ student.student.id }}', 'present')" title="Present">
+                                                    <i class="bi bi-check"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="setStatus('{{ student.student.id }}', 'absent')" title="Absent">
+                                                    <i class="bi bi-x"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <div>
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i> 
+                                Please mark attendance for all students before submitting.
+                            </small>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-save"></i> Submit Attendance
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-people display-1 text-muted"></i>
+                    <h5 class="mt-3 text-muted">No students enrolled</h5>
+                    <p class="text-muted">There are no students enrolled in this course.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+.attendance-select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setStatus(studentId, status) {
+    const select = document.querySelector(`select[name="${studentId}"]`);
+    select.value = status;
+    updateCounts();
+}
+
+function markAll(status) {
+    const selects = document.querySelectorAll('.attendance-select');
+    selects.forEach(select => {
+        select.value = status;
+    });
+    updateCounts();
+}
+
+function clearAll() {
+    const selects = document.querySelectorAll('.attendance-select');
+    selects.forEach(select => {
+        select.value = '';
+    });
+    updateCounts();
+}
+
+function updateCounts() {
+    const selects = document.querySelectorAll('.attendance-select');
+    let presentCount = 0;
+    let absentCount = 0;
+    let lateCount = 0;
+
+    selects.forEach(select => {
+        if (select.value === 'present') presentCount++;
+        else if (select.value === 'absent') absentCount++;
+        else if (select.value === 'late') lateCount++;
+    });
+
+    document.getElementById('presentCount').textContent = presentCount;
+    document.getElementById('absentCount').textContent = absentCount;
+    document.getElementById('lateCount').textContent = lateCount;
+}
+
+// Form validation
+document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+    const selects = document.querySelectorAll('.attendance-select');
+    let unselected = 0;
+    
+    selects.forEach(select => {
+        if (select.value === '') unselected++;
+    });
+    
+    if (unselected > 0) {
+        if (!confirm(`${unselected} student(s) don't have attendance marked. Continue anyway?`)) {
+            e.preventDefault();
+        }
+    }
+});
+
+// Initialize counts on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateCounts();
+});
+</script>
+{% endblock %}

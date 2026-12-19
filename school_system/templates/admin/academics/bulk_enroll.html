@@ -1,0 +1,67 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block title %}Bulk Enroll Students{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label='academics' %}">Academics</a>
+&rsaquo; <a href="{% url 'admin:academics_studentprofile_changelist' %}">Student profiles</a>
+&rsaquo; Bulk Enroll
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="module aligned">
+    <h1>Bulk Enroll Students in Courses</h1>
+    
+    <div class="form-row">
+        <div class="help">
+            <h3>Instructions:</h3>
+            <ol>
+                <li>Prepare a CSV file with the following columns (in order):
+                    <ul>
+                        <li><strong>Student Username</strong> (required)</li>
+                        <li><strong>Course Code</strong> (required)</li>
+                    </ul>
+                </li>
+                <li>Include a header row in your CSV file</li>
+                <li>Students must already exist in the system</li>
+                <li>Courses must already exist in the system</li>
+                <li>Student profiles will be created automatically if they don't exist</li>
+            </ol>
+            
+            <h4>Sample CSV Format:</h4>
+            <pre>Student Username,Course Code
+john_doe,CS101
+jane_smith,MATH201
+john_doe,ENG101</pre>
+
+            <h4>Available Courses:</h4>
+            <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin: 10px 0;">
+                {% for course in courses %}
+                <div><strong>{{ course.code }}</strong> - {{ course.name }} ({{ course.department.name }})</div>
+                {% empty %}
+                <div>No courses available. Please create courses first.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+            <div>
+                <label for="csv_file">Select CSV File:</label>
+                <input type="file" name="csv_file" id="csv_file" accept=".csv" required>
+            </div>
+        </div>
+        
+        <div class="submit-row">
+            <input type="submit" value="Enroll Students" class="default">
+            <a href="{% url 'admin:academics_studentprofile_changelist' %}" class="button cancel-link">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

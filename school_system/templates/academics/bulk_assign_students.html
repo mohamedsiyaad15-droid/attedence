@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Assign Students - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-upload"></i> Bulk Assign Students to Class</h2>
+                <a href="{% url 'academics:manage_classes' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Classes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Instructions Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> How to Use Bulk Assignment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-1-circle-fill text-primary"></i> Download Template</h6>
+                            <p class="small">Download the Excel template with sample data to see the required format.</p>
+                            
+                            <h6><i class="bi bi-2-circle-fill text-primary"></i> Fill Student Data</h6>
+                            <p class="small">Add student IDs or usernames in the first column. One student per row.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-3-circle-fill text-primary"></i> Select Class</h6>
+                            <p class="small">Choose the class where you want to assign the students.</p>
+                            
+                            <h6><i class="bi bi-4-circle-fill text-primary"></i> Upload File</h6>
+                            <p class="small">Upload your completed Excel file and click assign.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{% url 'academics:download_student_assignment_template' %}" class="btn btn-success">
+                            <i class="bi bi-download"></i> Download Excel Template
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="card shadow">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="mb-0"><i class="bi bi-cloud-upload"></i> Upload Assignment File</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.class_to_assign.id_for_label }}" class="form-label">
+                                <i class="bi bi-collection"></i> Select Class to Assign Students To
+                            </label>
+                            {{ form.class_to_assign }}
+                            {% if form.class_to_assign.errors %}
+                                <div class="text-danger small">{{ form.class_to_assign.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.class_to_assign.help_text }}</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.excel_file.id_for_label }}" class="form-label">
+                                <i class="bi bi-file-earmark-excel"></i> Excel File
+                            </label>
+                            {{ form.excel_file }}
+                            {% if form.excel_file.errors %}
+                                <div class="text-danger small">{{ form.excel_file.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.excel_file.help_text }}</div>
+                        </div>
+
+                        <!-- File Format Requirements -->
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-lightbulb"></i> File Requirements:</h6>
+                            <ul class="mb-0 small">
+                                <li>Excel file (.xlsx or .xls format)</li>
+                                <li>First column should contain Student ID or Username</li>
+                                <li>First row is treated as header (will be skipped)</li>
+                                <li>Empty rows will be ignored</li>
+                                <li>Students must exist in the system</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'academics:manage_classes' %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-upload"></i> Upload and Assign Students
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sample Data Preview -->
+            <div class="card shadow mt-4">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <h5 class="mb-0"><i class="bi bi-eye"></i> Sample Excel Format</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student ID or Username</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>STU001</td>
+                                </tr>
+                                <tr>
+                                    <td>john_doe</td>
+                                </tr>
+                                <tr>
+                                    <td>STU002</td>
+                                </tr>
+                                <tr>
+                                    <td>jane_smith</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        <i class="bi bi-info-circle"></i> 
+                        You can use either Student ID (if available) or Username to identify students.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

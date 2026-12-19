@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block title %}Take Attendance - {{ course.name }} - School System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 1rem;
+    }
+    
+    .student-row {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .student-info {
+        flex: 1;
+    }
+    
+    .student-name {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .student-id {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .attendance-toggle {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .btn-attendance {
+        min-width: 80px;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-present {
+        background: #28a745;
+        border-color: #28a745;
+        color: white;
+    }
+    
+    .btn-present:hover, .btn-present.active {
+        background: #218838;
+        border-color: #1e7e34;
+        color: white;
+        transform: scale(1.05);
+    }
+    
+    .btn-absent {
+        background: #dc3545;
+        border-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-absent:hover, .btn-absent.active {
+        background: #c82333;
+        border-color: #bd2130;
+        color: white;
+        transform: scale(1.05);
+    }
+    
+    .course-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stats-row {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        opacity: 0.9;
+    }
+    
+    .bulk-actions {
+        position: sticky;
+        bottom: 20px;
+        background: white;
+        padding: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        margin-top: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+        .container-fluid {
+            padding: 0.5rem;
+        }
+        
+        .student-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+        
+        .attendance-toggle {
+            justify-content: center;
+        }
+        
+        .btn-attendance {
+            flex: 1;
+            max-width: 120px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Course Header -->
+    <div class="course-header">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h3 class="mb-1">{{ course.name }}</h3>
+                <p class="mb-0">{{ course.code }} - {{ course.class_assigned.name }}</p>
+            </div>
+            <a href="{% url 'attendance:course_list' %}" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-item">
+                <span class="stat-number" id="total-students">{{ students.count }}</span>
+                <span class="stat-label">Total Students</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number text-success" id="present-count">0</span>
+                <span class="stat-label">Present</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number text-danger" id="absent-count">0</span>
+                <span class="stat-label">Absent</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number text-warning" id="pending-count">{{ students.count }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Form -->
+    <form method="post" id="attendance-form">
+        {% csrf_token %}
+        <input type="hidden" name="course_id" value="{{ course.id }}">
+        
+        <!-- Student List -->
+        <div class="attendance-list">
+            {% for student in students %}
+            <div class="attendance-card card">
+                <div class="student-row">
+                    <div class="student-info">
+                        <div class="student-name">{{ student.get_full_name|default:student.username }}</div>
+                        <div class="student-id">ID: {{ student.username }}</div>
+                    </div>
+                    <div class="attendance-toggle">
+                        <button type="button" 
+                                class="btn btn-present btn-attendance" 
+                                data-student="{{ student.id }}" 
+                                data-status="present"
+                                onclick="markAttendance('{{ student.id }}', 'present')">
+                            <i class="bi bi-check-lg"></i> Present
+                        </button>
+                        <button type="button" 
+                                class="btn btn-absent btn-attendance" 
+                                data-student="{{ student.id }}" 
+                                data-status="absent"
+                                onclick="markAttendance('{{ student.id }}', 'absent')">
+                            <i class="bi bi-x-lg"></i> Absent
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" name="student_{{ student.id }}" id="status_{{ student.id }}" value="">
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="bi bi-people display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No Students Enrolled</h4>
+                <p class="text-muted">No students are currently enrolled in this course.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Bulk Actions -->
+        {% if students %}
+        <div class="bulk-actions">
+            <div class="row g-2">
+                <div class="col-6 col-md-3">
+                    <button type="button" class="btn btn-success w-100" onclick="markAllPresent()">
+                        <i class="bi bi-check-all"></i> All Present
+                    </button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <button type="button" class="btn btn-danger w-100" onclick="markAllAbsent()">
+                        <i class="bi bi-x-octagon"></i> All Absent
+                    </button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <button type="button" class="btn btn-secondary w-100" onclick="clearAll()">
+                        <i class="bi bi-arrow-clockwise"></i> Clear All
+                    </button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary w-100" id="submit-btn" disabled>
+                        <i class="bi bi-save"></i> Save Attendance
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let attendanceData = {};
+    
+    function markAttendance(studentId, status) {
+        // Update data
+        attendanceData[studentId] = status;
+        
+        // Update hidden input
+        document.getElementById('status_' + studentId).value = status;
+        
+        // Update button states
+        const studentRow = document.querySelector(`[data-student="${studentId}"]`).closest('.student-row');
+        const presentBtn = studentRow.querySelector('[data-status="present"]');
+        const absentBtn = studentRow.querySelector('[data-status="absent"]');
+        
+        // Reset button states
+        presentBtn.classList.remove('active');
+        absentBtn.classList.remove('active');
+        
+        // Set active state
+        if (status === 'present') {
+            presentBtn.classList.add('active');
+        } else {
+            absentBtn.classList.add('active');
+        }
+        
+        updateStats();
+        updateSubmitButton();
+    }
+    
+    function markAllPresent() {
+        const students = document.querySelectorAll('[data-status="present"]');
+        students.forEach(btn => {
+            const studentId = btn.getAttribute('data-student');
+            markAttendance(studentId, 'present');
+        });
+    }
+    
+    function markAllAbsent() {
+        const students = document.querySelectorAll('[data-status="absent"]');
+        students.forEach(btn => {
+            const studentId = btn.getAttribute('data-student');
+            markAttendance(studentId, 'absent');
+        });
+    }
+    
+    function clearAll() {
+        // Clear all button states
+        document.querySelectorAll('.btn-attendance').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Clear hidden inputs
+        document.querySelectorAll('[id^="status_"]').forEach(input => {
+            input.value = '';
+        });
+        
+        // Clear data
+        attendanceData = {};
+        updateStats();
+        updateSubmitButton();
+    }
+    
+    function updateStats() {
+        var totalStudents = parseInt('{{ students.count }}');
+        var presentCount = Object.values(attendanceData).filter(function(status) { return status === 'present'; }).length;
+        var absentCount = Object.values(attendanceData).filter(function(status) { return status === 'absent'; }).length;
+        var pendingCount = totalStudents - presentCount - absentCount;
+        
+        document.getElementById('present-count').textContent = presentCount;
+        document.getElementById('absent-count').textContent = absentCount;
+        document.getElementById('pending-count').textContent = pendingCount;
+    }
+    
+    function updateSubmitButton() {
+        var totalStudents = parseInt('{{ students.count }}');
+        var markedCount = Object.keys(attendanceData).length;
+        var submitBtn = document.getElementById('submit-btn');
+        
+        if (markedCount === totalStudents && totalStudents > 0) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-save"></i> Save Attendance (' + markedCount + '/' + totalStudents + ')';
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-save"></i> Save Attendance (' + markedCount + '/' + totalStudents + ')';
+        }
+    }
+    
+    // Form submission
+    document.getElementById('attendance-form').addEventListener('submit', function(e) {
+        var totalStudents = parseInt('{{ students.count }}');
+        var markedCount = Object.keys(attendanceData).length;
+        
+        if (markedCount < totalStudents) {
+            e.preventDefault();
+            alert('Please mark attendance for all students before submitting.');
+            return false;
+        }
+        
+        // Show loading state
+        var submitBtn = document.getElementById('submit-btn');
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+        submitBtn.disabled = true;
+    });
+    
+    // Initialize stats
+    updateStats();
+    updateSubmitButton();
+</script>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Course Enrollment{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user-plus me-2"></i>Student Course Enrollment</h2>
+                <a href="{% url 'schedule:dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Enrollment Form -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Enroll Students</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.course.id_for_label }}" class="form-label">
+                                Course <span class="text-danger">*</span>
+                            </label>
+                            {{ form.course }}
+                            {% if form.course.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.course.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.semester.id_for_label }}" class="form-label">
+                                        Semester <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.semester }}
+                                    {% if form.semester.errors %}
+                                        <div class="text-danger mt-1">
+                                            {% for error in form.semester.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.academic_year.id_for_label }}" class="form-label">
+                                        Academic Year <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.academic_year }}
+                                    {% if form.academic_year.errors %}
+                                        <div class="text-danger mt-1">
+                                            {% for error in form.academic_year.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Select Students <span class="text-danger">*</span>
+                            </label>
+                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                <div class="mb-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="selectAll">
+                                        Select All
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" id="deselectAll">
+                                        Deselect All
+                                    </button>
+                                </div>
+                                {{ form.students }}
+                            </div>
+                            {% if form.students.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.students.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-user-plus me-1"></i>Enroll Selected Students
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Enrollments -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Recent Enrollments</h5>
+                </div>
+                <div class="card-body">
+                    {% if enrollments %}
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-sm">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Course</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for enrollment in enrollments %}
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <strong>{{ enrollment.student.get_full_name }}</strong>
+                                                <br><small class="text-muted">{{ enrollment.student.email }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ enrollment.course.name }}</strong>
+                                                <br><small class="text-muted">{{ enrollment.course.course_code }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <small>{{ enrollment.enrollment_date|date:"M d, Y" }}</small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-user-slash fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">No recent enrollments</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllBtn = document.getElementById('selectAll');
+    const deselectAllBtn = document.getElementById('deselectAll');
+    const checkboxes = document.querySelectorAll('input[name="students"]');
+    
+    selectAllBtn.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = true;
+        });
+    });
+    
+    deselectAllBtn.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+    });
+    
+    // Auto-populate current semester and year if empty
+    const semesterField = document.getElementById('{{ form.semester.id_for_label }}');
+    const yearField = document.getElementById('{{ form.academic_year.id_for_label }}');
+    
+    if (semesterField && !semesterField.value) {
+        const currentDate = new Date();
+        const currentMonth = currentDate.getMonth() + 1;
+        const currentYear = currentDate.getFullYear();
+        
+        if (currentMonth >= 9 || currentMonth <= 1) {
+            semesterField.value = 'Fall ' + currentYear;
+        } else if (currentMonth >= 2 && currentMonth <= 5) {
+            semesterField.value = 'Spring ' + currentYear;
+        } else {
+            semesterField.value = 'Summer ' + currentYear;
+        }
+    }
+    
+    if (yearField && !yearField.value) {
+        const currentYear = new Date().getFullYear();
+        yearField.value = currentYear + '-' + (currentYear + 1);
+    }
+});
+</script>
+{% endblock %}

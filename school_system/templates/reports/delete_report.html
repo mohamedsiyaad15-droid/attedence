@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Report - School System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-trash"></i> Delete Report</h2>
+                <a href="{% url 'manage_reports' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirm Deletion</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong>Warning:</strong> This action cannot be undone. All scheduled reports and logs will be permanently deleted.
+                    </div>
+                    
+                    <h6>Report Details:</h6>
+                    <ul class="list-unstyled">
+                        <li><strong>Name:</strong> {{ report.name }}</li>
+                        <li><strong>Type:</strong> {{ report.get_report_type_display }}</li>
+                        <li><strong>Frequency:</strong> {{ report.get_frequency_display }}</li>
+                        <li><strong>Created:</strong> {{ report.created_at|date:"M d, Y H:i" }}</li>
+                        <li><strong>Recipients:</strong> {{ report.recipients.count }} users</li>
+                        {% if report.last_sent %}
+                        <li><strong>Last Sent:</strong> {{ report.last_sent|date:"M d, Y H:i" }}</li>
+                        {% endif %}
+                    </ul>
+                    
+                    <p class="text-muted">Are you sure you want to delete the report "<strong>{{ report.name }}</strong>"?</p>
+                    
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'manage_reports' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Delete Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
